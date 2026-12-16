@@ -3,60 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Under Maintenance — Muhammad Raga Titipan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter', system-ui, sans-serif; color: #f8fafc;
+    background: radial-gradient(circle at top right, #1e293b, #090d16 70%);
+    padding: 24px; user-select: none;
+  }
+  .card {
+    max-width: 480px; width: 100%; padding: 36px 30px; border-radius: 20px;
+    background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 146, 60, 0.3); text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 12px;
+    font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+    border: 1px solid rgba(251, 146, 60, 0.35); margin-bottom: 18px;
+  }
+  h1 { font-size: 24px; margin-bottom: 12px; color: #fff; }
+  p { font-size: 14px; line-height: 1.6; color: #cbd5e1; margin-bottom: 22px; }
+  .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  a {
+    padding: 9px 16px; border-radius: 10px; text-decoration: none; font-size: 13px;
+    font-weight: 600; color: #f8fafc; background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14); transition: .15s;
+  }
+  a:hover { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; }
+  footer { margin-top: 24px; font-size: 12px; color: #64748b; }
+</style>
 </head>
-<body>
-<div id="loading-overlay" aria-live="polite">
-  <canvas id="loader-canvas"></canvas>
-  <div class="loader-card">
-    <div class="loader-ring"></div>
-    <h2 class="loader-title">Preparing 3D World</h2>
-    <p id="loader-stage" class="loader-stage">Initializing Renderer...</p>
-    <div class="loader-bar-wrap"><div id="loader-bar" class="loader-bar"></div></div>
-    <div class="loader-meta"><span id="loader-pct">10%</span></div>
-    <button id="loader-skip" class="loader-skip" type="button" style="display:none">Continue to World</button>
-  </div>
-</div>
-
-<!-- Landing page (diisi dari data/profile.json) -->
-<main id="landing"><div id="landing-content" class="wrap"><p style="padding:40px;color:#aab">Loading...</p></div></main>
-
-<!-- UI game (tersembunyi sampai tombol Masuk ke Game) -->
-<div id="game-ui" style="display:none">
-  <div id="hud">
-    <button id="back" class="exit-btn" title="Kembali ke Landing Page">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      <span>Exit World</span>
-    </button>
-    <button id="audio-toggle" class="exit-btn" type="button" title="NPC Voice">🔊 Sound: ON</button>
-    <button id="lang-toggle" class="exit-btn" type="button" title="Switch Language">🌐 EN</button>
-    <span class="hud-tips">WASD move · Shift run · Click + Mouse rotate · E enter</span>
-  </div>
-  <aside id="quest-box">
-    <div class="quest-head">
-      <span>🎯 Career Quest</span>
-      <span id="quest-count">0/5</span>
-      <button id="quest-toggle" type="button" title="Sembunyikan/Tampilkan">▾</button>
+<body oncontextmenu="return false">
+  <main class="card">
+    <div class="badge">🚧 Under Maintenance</div>
+    <h1>3D Portfolio Coming Soon</h1>
+    <p>
+      This interactive 3D portfolio by <strong>Muhammad Raga Titipan, S.T., M.T.</strong>
+      is currently undergoing final development and optimization. Please check back soon.
+    </p>
+    <div class="links">
+      <a href="https://linkedin.com/in/muhammadragatitipan" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/mragatitipan" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:mragatitipan@gmail.com">Email</a>
     </div>
-    <ul id="quest-list"></ul>
-  </aside>
-  <div id="prompt"></div>
-  <div id="npc-chat" style="display:none"></div>
-  <div id="stadium-ui" style="display:none">
-    <div class="stadium-badge">🏟️ Gelora Bung Karno</div>
-    <p class="stadium-info">Pitch &amp; Running Track · Welcome!</p>
-    <button id="stadium-exit" type="button">Exit Stadium</button>
-  </div>
-  <div id="joy"><div id="knob"></div></div>
-  <button id="act">E</button>
-  <div id="modal"><div id="card"><h2 id="t"></h2><div id="d"></div><button id="close">Close</button></div></div>
-</div>
-
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="js/app.js"></script>
+    <footer>&copy; 2026 Muhammad Raga Titipan. All rights reserved.</footer>
+  </main>
+  <script>
+    document.addEventListener('keydown', e => {
+      if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === 'U')) {
+        e.preventDefault();
+      }
+    });
+  </script>
 </body>
 </html>

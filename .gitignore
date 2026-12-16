@@ -1,0 +1,6 @@
+# Sensitive & backup files
+api/config.php
+data/profile.bak.json
+.env
+.DS_Store
+Thumbs.db

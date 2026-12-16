@@ -83,3 +83,15 @@ rga/
 2. Start **Apache** in the XAMPP Control Panel.
 3. Open `http://localhost/rga/` in your browser.
 4. To edit portfolio data, open `http://localhost/rga/admin.html` (update `ADMIN_PASSWORD` in `api/config.php` before deploying online).
+
+---
+
+## 🔒 Cloning, Usage & Security Notice
+
+- **Status:** Currently under active maintenance (`index.html` serves the maintenance page on GitHub Pages).
+- **Cloning:**
+  ```bash
+  git clone https://github.com/mragatitipan/My-Profile.git
+  ```
+- **Security:** Never commit real credentials (`api/config.php`, `.env`, or `data/profile.bak.json`). Always configure your own `ADMIN_PASSWORD` locally before running `admin.html` on PHP/XAMPP.
+- **License:** Licensed under the [MIT License](LICENSE). Please provide proper attribution if you reuse or adapt parts of this project.
