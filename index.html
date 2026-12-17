@@ -56,6 +56,7 @@
     <footer>&copy; 2026 Muhammad Raga Titipan. All rights reserved.</footer>
   </main>
   <script>
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) location.replace('world.html');
     document.addEventListener('keydown', e => {
       if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === 'U')) {
         e.preventDefault();

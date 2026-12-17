@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio — Muhammad Raga Titipan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loading-overlay" aria-live="polite">
+  <canvas id="loader-canvas"></canvas>
+  <div class="loader-card">
+    <div class="loader-ring"></div>
+    <h2 class="loader-title">Preparing 3D World</h2>
+    <p id="loader-stage" class="loader-stage">Initializing Renderer...</p>
+    <div class="loader-bar-wrap"><div id="loader-bar" class="loader-bar"></div></div>
+    <div class="loader-meta"><span id="loader-pct">10%</span></div>
+    <button id="loader-skip" class="loader-skip" type="button" style="display:none">Continue to World</button>
+  </div>
+</div>
+
+<main id="landing"><div id="landing-content" class="wrap"><p style="padding:40px;color:#aab">Loading...</p></div></main>
+
+<div id="game-ui" style="display:none">
+  <div id="hud">
+    <button id="back" class="exit-btn" title="Back to Landing Page">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Exit World</span>
+    </button>
+    <button id="audio-toggle" class="exit-btn" type="button" title="NPC Voice">🔊 Sound: ON</button>
+    <button id="lang-toggle" class="exit-btn" type="button" title="Switch Language">🌐 EN</button>
+    <span class="hud-tips">WASD move · Shift run · Click + Mouse rotate · E enter</span>
+  </div>
+  <aside id="quest-box">
+    <div class="quest-head">
+      <span>🎯 Career Quest</span>
+      <span id="quest-count">0/5</span>
+      <button id="quest-toggle" type="button" title="Hide/Show">▾</button>
+    </div>
+    <ul id="quest-list"></ul>
+  </aside>
+  <div id="prompt"></div>
+  <div id="npc-chat" style="display:none"></div>
+  <div id="stadium-ui" style="display:none">
+    <div class="stadium-badge">🏟️ Gelora Bung Karno</div>
+    <p class="stadium-info">Pitch &amp; Running Track · Welcome!</p>
+    <button id="stadium-exit" type="button">Exit Stadium</button>
+  </div>
+  <div id="joy"><div id="knob"></div></div>
+  <button id="act">E</button>
+  <div id="modal"><div id="card"><h2 id="t"></h2><div id="d"></div><button id="close">Close</button></div></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
