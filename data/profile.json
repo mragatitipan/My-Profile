@@ -1,10 +1,10 @@
 {
   "name": "Muhammad Raga Titipan, S.T., M.T.",
-  "title": "IT Specialist",
-  "tagline": "Full-Stack Developer & Cyber Security Specialist",
+  "title": "IT System Developer | Freelance Lecturer | M.T. Electrical Engineering",
+  "tagline": "Bridging Academic Research, Industry Implementation, and Classroom Teaching",
   "photo": "assets/photo.jpg",
-  "summary": "Full-Stack Developer and Cyber Security Specialist with over 4 years of professional experience in developing enterprise-grade applications and managing secure, scalable IT infrastructure. Holds undergraduate and master's degrees in Engineering, with a research-driven specialization in Named Data Networking (NDN)-based security, focusing on data-centric security models and resilient network architectures. Experienced in delivering end-to-end solutions covering system architecture, application development, database management, and cloud deployment, with a strong commitment to security, reliability, and operational efficiency.",
-  "availability": "Available for: Full-time positions, Remote work, Relocation",
+  "summary": "I have a background in Computer Engineering and Electrical Engineering, with a strong interest in system development, networking, and technology education. My focus is transforming scattered workflows into clean, connected systems. Like a bridge, I connect three sides: academic research, industry implementation, and sharing knowledge in the classroom.",
+  "availability": "Available for: Full-time positions, System Development, Lecturing, Consulting",
   "languages": "Indonesian (Native), English (Professional Working Proficiency)",
   "contact": {
     "phone": "+62 852-8406-8684",
@@ -15,99 +15,95 @@
     "gitlab": "https://gitlab.com/mragatitipan"
   },
   "education": [
-    {"degree": "Bachelor Degree in Computer Engineering", "school": "Telkom University, Bandung", "period": "July 2019 - July 2023"},
-    {"degree": "Master of Science in Electrical Engineering", "school": "Telkom University, Bandung", "period": "July 2023 - August 2025"}
-  ],
-  "experience": [
     {
-      "role": "IT Specialist / Network & Security Engineer",
-      "company": "PT. Nutech Integrasi",
-      "period": "Present",
+      "degree": "Master of Engineering (M.T.) in Electrical Engineering (GPA 3.82)",
+      "school": "Telkom University, Bandung",
+      "period": "Graduated 2025",
       "points": [
-        "Manage enterprise IT infrastructure, network engineering, and cyber security operations"
+        "Thesis on Named Data Networking (NDN) security—a future network architecture that retrieves data by name rather than server address, much like requesting a book by title without needing to know its shelf.",
+        "Built a Python-based simulation framework on MiniNDN running on Ubuntu.",
+        "Simulated Interest Flooding Attacks (request floods that overload the network).",
+        "Generated attack datasets and trained machine learning models for attack mitigation.",
+        "Published the research at the SIET 2025 Conference, Bali."
       ]
     },
     {
-      "role": "Supervisor IT Engineering",
-      "company": "PT. Rohtek Amanah Global",
-      "period": "2024 - 2025",
+      "degree": "Bachelor of Engineering (S.T.) in Computer Engineering (GPA 3.50)",
+      "school": "Telkom University, Bandung",
+      "period": "Graduated 2023",
       "points": [
-        "Architect and manage comprehensive IT infrastructure including servers, networks, and enterprise applications",
-        "Implemented advanced security protocols resulting in zero security breaches since deployment",
-        "Developed and deployed 4 mission-critical systems: Corporate web platform, CMS solution, ERP system, and technical support portal",
-        "Engineered responsive web applications with optimized database architecture, improving system performance by 65%",
-        "Reduced system downtime by 85% through proactive monitoring and predictive maintenance protocols",
-        "Streamlined business operations with a custom ERP solution, increasing operational efficiency by 40%",
-        "Conducted regular security audits and vulnerability assessments to ensure compliance with industry standards"
+        "Undergraduate thesis on web-based village digitalization, deployed directly in Sindangresmi Village to support online public services during the COVID-19 pandemic.",
+        "Represented the department at the Faculty of Electrical Engineering Capstone Design Exhibition (Period 1, 2023).",
+        "Obtained Intellectual Property Rights (HKI) for the website as a member of the developer team."
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "IT, Purchasing & General Affairs",
+      "company": "PT. Nutech Integrasi",
+      "period": "5 months, Present",
+      "points": [
+        "Built IS-PGA (Integrated System for Purchasing & General Affairs), a web and mobile system for office operations.",
+        "Asset Management: asset registration, labeling, QR scanning, transfers, and asset history tracking.",
+        "Procurement & Warehouse: PO data, projects, vendors, inventory stock, and stock opname.",
+        "Office Services: digital guestbook, meeting rooms, operational vehicles, and company mess.",
+        "Field Operations: monitoring office boy (OB) tasks and courier deliveries.",
+        "Network: MikroTik integration for hotspot management and internet connection monitoring.",
+        "Automation: automated notifications and reminders via WhatsApp.",
+        "Access Security: role-based access control (RBAC) and user activity logging."
+      ]
+    },
+    {
+      "role": "Freelance Lecturer",
+      "company": "Cakrawala University",
+      "period": "Present",
+      "points": [
+        "Internet of Things (IoT): wireless protocols, MQTT and CoAP, Node-RED, cloud platforms, and edge computing.",
+        "Computational Logic: fundamentals of computational logic, including Boolean logic."
+      ]
+    },
+    {
+      "role": "IT Supervisor",
+      "company": "PT. Rohtek Amanah Global",
+      "period": "2 years",
+      "points": [
+        "Built a web-based system to streamline project operations.",
+        "Collected and centralized daily progress reports from every project.",
+        "Provided per-project profit and loss calculations for easier financial monitoring."
       ]
     }
   ],
   "projects": [
     {
-      "name": "Village Digitalization Platform",
-      "role": "Project Manager & Frontend Lead",
-      "period": "2022-2023",
+      "name": "IS-PGA (Integrated System for Purchasing & General Affairs)",
+      "role": "IT System Developer — PT. Nutech Integrasi",
+      "period": "Present",
       "points": [
-        "Spearheaded a cross-functional team of 6 developers to transform traditional village administration into a streamlined digital ecosystem",
-        "Architected a responsive web interface serving 500+ daily users, resulting in 65% improved administrative efficiency",
-        "Orchestrated integration of multiple APIs and microservices for seamless data flow"
+        "End-to-end web and mobile platform unifying asset management (QR), procurement, warehouse stock opname, office services, field operations, MikroTik monitoring, and WhatsApp automation."
       ]
     },
     {
-      "name": "IoT Sensor Monitoring System",
-      "role": "Full-Stack Developer",
-      "period": "2022-2023",
+      "name": "NDN Security Simulation & ML Mitigation Framework",
+      "role": "Master's Thesis Researcher — Telkom University",
+      "period": "2025",
       "points": [
-        "Engineered a real-time monitoring dashboard for IoT sensors with dynamic data visualization and predictive analytics",
-        "Designed secure data transmission protocols that reduced data loss by 95%",
-        "Developed a mobile-responsive interface enabling remote monitoring across devices"
+        "Python-based MiniNDN simulation framework on Ubuntu for Interest Flooding Attack dataset generation, machine learning mitigation, and SIET 2025 Bali publication."
       ]
     },
     {
-      "name": "Face Recognition Attendance System",
-      "role": "Research Lead - ProcodeCG Bandung",
-      "period": "2022",
+      "name": "Village Digitalization Platform (Sindangresmi)",
+      "role": "Developer Team Member — Telkom University",
+      "period": "2023",
       "points": [
-        "Researched and implemented face recognition algorithms with 99.2% accuracy in varied lighting conditions",
-        "Automated attendance, reducing manual processing time by 80% and eliminating human error",
-        "Deployed a scalable web application handling 1000+ concurrent user sessions with minimal latency"
+        "Web-based public service platform deployed in Sindangresmi Village during COVID-19, exhibited at FTE Capstone Design 2023, and registered with Intellectual Property Rights (HKI)."
       ]
-    }
-  ],
-  "leadership": [
-    {
-      "title": "Electronics Laboratory Assistant - Head of Hardware Division",
-      "period": "2020-2023",
-      "points": ["Led hardware development projects and managed laboratory equipment", "Mentored 50+ students in basic electronics and practical sessions", "Coordinated team activities ensuring smooth laboratory operations"]
-    },
-    {
-      "title": "Campus Flag Raising Troop (PASKIBRA) - Cadre Division",
-      "period": "2021-2023",
-      "points": ["Organized campus ceremonies and national celebration events", "Demonstrated leadership in coordinating team activities and event management"]
-    },
-    {
-      "title": "Freelance Electronics & Computer Maintenance",
-      "period": "2019-Present",
-      "points": ["Provided technical support for hardware and software troubleshooting", "Maintained 98% client satisfaction rate"]
-    },
-    {
-      "title": "Nano Satellite Research Laboratory - Onboard Data Handling Intern",
-      "period": "2019-2021",
-      "points": ["Contributed to satellite operations programming and IoT research initiatives", "Hands-on experience in aerospace technology and data handling systems"]
     }
   ],
   "skills": [
-    {"group": "Languages & Frameworks", "items": "JavaScript, PHP, Python, Java, React.js, Node.js, Laravel, Express.js"},
-    {"group": "Database & Cloud", "items": "MySQL, PostgreSQL, Firebase, Hpanel, Cpanel, Docker, Git"},
-    {"group": "Frontend", "items": "HTML5, CSS3, Bootstrap, Responsive Design, UI/UX Design"},
-    {"group": "Mobile & IoT", "items": "Android Development, IoT Integration, Progressive Web Apps"},
-    {"group": "Tools & Others", "items": "Project Management, Network Security, Data Analysis, ERP Systems"},
-    {"group": "AI & Machine Learning", "items": "Deep Learning, Neural Networks, Machine Learning, Predictive Modeling, TensorFlow, PyTorch, NLP"}
-  ],
-  "achievements": [
-    {"title": "Project Success Rate", "text": "100% on-time delivery rate for all managed projects."},
-    {"title": "Innovation", "text": "Developed three patent-pending IoT solutions during research projects."},
-    {"title": "Intellectual Property Rights", "text": "Secured one IPR for a developed website."},
-    {"title": "Leadership", "text": "Led teams of 3 to 5 members, driving project success through collaboration and communication."}
+    {"group": "Web", "items": "Laravel, PHP, React, Tailwind CSS, MySQL"},
+    {"group": "Mobile", "items": "React Native, Expo"},
+    {"group": "Network & Server", "items": "MikroTik, Nginx, Cloudflare Tunnel"},
+    {"group": "Research", "items": "Python, MiniNDN, Ubuntu, Machine Learning"}
   ]
 }
