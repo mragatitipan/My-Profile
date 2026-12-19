@@ -341,5 +341,5 @@ body.playing #landing-lang { display: none !important; }
 /* Rapihkan HUD Mobile agar Career Quest & Bubble NPC tidak menabrak joystick/tombol bawah */
 @media (max-width: 768px) {
   #quest-box, #quest, .quest-panel { top: 56px !important; right: 10px !important; bottom: auto !important; left: auto !important; max-width: 185px !important; padding: 8px 10px !important; font-size: 10.5px !important; border-radius: 16px !important; }
-  #npc-chat { top: 56px !important; left: 10px !important; right: auto !important; bottom: auto !important; transform: none !important; max-width: calc(100vw - 210px) !important; font-size: 11px !important; padding: 8px 10px !important; line-height: 1.35 !important; z-index: 45; }
+  #npc-chat { top: auto !important; bottom: 136px !important; left: 12px !important; right: 12px !important; transform: none !important; max-width: calc(100vw - 24px) !important; font-size: 11.5px !important; padding: 9px 12px !important; line-height: 1.4 !important; z-index: 45; text-align: center; }
 }
