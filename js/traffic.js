@@ -413,23 +413,36 @@ export function createTraffic(scene) {
 
     // Penyeberang zebra cross: menyeberang saat lampu merah, lalu jalan santai di trotoar tanpa flicker
     crossers.forEach(cr => {
+      if (!cr.state) cr.state = 'wait';
       let moving = false;
-      if (!isGreen) {
+
+      if (cr.state === 'stroll') {
+        const step = 0.085 * dt;
+        cr.ang = (cr.ang + step) % (Math.PI * 2);
+        cr.strollLeft -= step;
+        cr.mesh.rotation.y = -cr.ang;
+        moving = true;
+        if (cr.strollLeft <= 0) {
+          cr.ang = (Math.round(cr.ang / (Math.PI / 2)) * (Math.PI / 2)) % (Math.PI * 2);
+          cr.state = 'wait';
+        }
+      } else if (cr.state === 'wait') {
+        cr.mesh.rotation.y = -cr.ang + (cr.dir === 1 ? Math.PI / 2 : -Math.PI / 2);
+        if (!isGreen) cr.state = 'cross';
+      } else if (cr.state === 'cross') {
         if (cr.dir === 1 && cr.r < 65) {
           cr.r = Math.min(65, cr.r + 4.5 * dt);
           cr.mesh.rotation.y = -cr.ang + Math.PI / 2;
           moving = true;
-          if (cr.r >= 65) cr.dir = -1;
+          if (cr.r >= 65) { cr.dir = -1; cr.state = 'stroll'; cr.strollLeft = Math.PI / 2; }
         } else if (cr.dir === -1 && cr.r > 49) {
           cr.r = Math.max(49, cr.r - 4.5 * dt);
           cr.mesh.rotation.y = -cr.ang - Math.PI / 2;
           moving = true;
-          if (cr.r <= 49) cr.dir = 1;
+          if (cr.r <= 49) { cr.dir = 1; cr.state = 'stroll'; cr.strollLeft = Math.PI / 2; }
         }
-      } else {
-        // Saat lampu hijau kendaraan, tetap menunggu/beraktivitas di titik trotoar tepat di depan zebra cross
-        cr.mesh.rotation.y = -cr.ang + (cr.dir === 1 ? Math.PI / 2 : -Math.PI / 2);
       }
+
       cr.mesh.position.set(Math.cos(cr.ang) * cr.r, 0.04, Math.sin(cr.ang) * cr.r);
       const sw = moving ? Math.sin(time * 8 + cr.phase) * 0.45 : 0;
       cr.mesh.userData.legL.rotation.x = sw; cr.mesh.userData.legR.rotation.x = -sw;
