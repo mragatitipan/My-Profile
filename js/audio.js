@@ -14,7 +14,7 @@ export function startBacksound() {
   if (!bgmAudio) {
     bgmAudio = new Audio('./assets/backsound.mp3');
     bgmAudio.loop = true;
-    bgmAudio.volume = 0.35;
+    bgmAudio.volume = 0.14;
   }
   bgmAudio.muted = muted;
   if (!muted) bgmAudio.play().catch(() => {});
