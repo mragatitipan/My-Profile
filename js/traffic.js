@@ -400,7 +400,33 @@ export function createTraffic(scene) {
       pw.mesh.userData.legL.rotation.x = sw; pw.mesh.userData.legR.rotation.x = -sw;
     });
 
-    // Liputan TV & Pengamen Live
+    // Liputan TV (pindah-pindah lokasi wawancara di sekitar Monas) & Pengamen Live
+    const tvSpots = [[10, 14], [-14, 12], [-12, -14], [14, -12]];
+    const tvIdx = Math.floor(time / 12) % tvSpots.length;
+    const [tx, tz] = tvSpots[tvIdx];
+    const moveCrew = (m, ox, oz) => {
+      const dx = (tx + ox) - m.position.x, dz = (tz + oz) - m.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.15) {
+        const step = Math.min(dist, 2.2 * dt);
+        m.position.x += (dx / dist) * step;
+        m.position.z += (dz / dist) * step;
+        m.rotation.y = Math.atan2(dx, dz);
+        const sw = Math.sin(time * 8) * 0.45;
+        m.userData.legL.rotation.x = sw; m.userData.legR.rotation.x = -sw;
+        return true;
+      }
+      m.userData.legL.rotation.x = 0; m.userData.legR.rotation.x = 0;
+      return false;
+    };
+    const repMoving = moveCrew(reporter, 0, 0);
+    moveCrew(cameraman, -1.6, 1.0);
+    moveCrew(interviewee, 1.3, 1.0);
+    if (!repMoving) {
+      reporter.lookAt(interviewee.position.x, 0.27, interviewee.position.z);
+      cameraman.lookAt(interviewee.position.x, 0.27, interviewee.position.z);
+      interviewee.lookAt(reporter.position.x, 0.27, reporter.position.z);
+    }
     reporter.userData.armR.rotation.x = -0.8 + Math.sin(time * 4) * 0.15;
     singer.userData.armR.rotation.x = -0.6 + Math.sin(time * 6) * 0.25;
 
