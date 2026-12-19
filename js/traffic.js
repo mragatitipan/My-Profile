@@ -437,14 +437,12 @@ export function createTraffic(scene) {
   }
 
   const NPC_DIALOGS = [
-    "Have you visited PT. Nutech Integrasi? Their system integration work is impressive!",
-    "Monas looks so grand from here! Try pressing V for First-Person POV mode.",
-    "I heard Muhammad Raga Titipan built this entire 3D mini-world from scratch.",
-    "Don't forget to check out the Grand Portfolio Library across the ring road!",
-    "Cakrawala University & Telkom University are right across the street.",
-    "The MRT Commuter KAI train runs smoothly around the outer ring!",
-    "Waiting for the green light so we can cross the zebra crossing safely.",
-    "PT. Rohtek Amanah Global's construction yard has a working tower crane!"
+    "Raga currently works at PT. Nutech Integrasi in IT, Purchasing & General Affairs, building the IS-PGA web & mobile system.",
+    "At PT. Nutech Integrasi, his IS-PGA system handles QR asset tracking, procurement, MikroTik hotspots, and WhatsApp automation.",
+    "Before Nutech, Raga was an IT Supervisor at PT. Rohtek Amanah Global for 2 years, building project operations & P&L systems.",
+    "Raga also teaches as a Freelance Lecturer at Cakrawala University, covering IoT, MQTT, Node-RED, and Computational Logic.",
+    "He earned his Master's in Electrical Engineering at Telkom University with a 3.82 GPA, researching NDN security & Machine Learning.",
+    "His Bachelor's in Computer Engineering at Telkom University featured a village digitalization project that earned an HKI copyright!"
   ];
 
   function getNearbyChat(px, pz, time) {

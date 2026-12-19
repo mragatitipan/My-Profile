@@ -53,9 +53,9 @@ export function createCameraRig(camera, canvas, isBlocked) {
   canvas.addEventListener('touchstart', e => { last = e.touches[0]; enableGyro(); });
   canvas.addEventListener('touchmove', e => {
     const t = e.touches[0];
-    if (!last) return;
-    state.yaw -= (t.clientX - last.clientX) * CAMERA.touchSens;
-    state.pitch = clamp(state.pitch + (t.clientY - last.clientY) * CAMERA.touchSens, CAMERA.minPitch, CAMERA.maxPitch);
+    if (!last) { last = t; return; }
+    state.yaw -= (t.clientX - last.clientX) * (CAMERA.touchSens * 2.4);
+    state.pitch = clamp(state.pitch + (t.clientY - last.clientY) * (CAMERA.touchSens * 2.0), CAMERA.minPitch, CAMERA.maxPitch);
     last = t;
   }, {passive: true});
 
