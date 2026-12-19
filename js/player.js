@@ -117,9 +117,13 @@ export function createLegoMinifig({
     head.add(cap, brim);
   } else {
     const hMat = absMat(hairColor, 0.28);
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hMat);
-    hair.position.set(0, 0.13, 0); hair.castShadow = true;
-    head.add(hair);
+    const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.08, 0.43), hMat);
+    hairTop.position.set(0, 0.20, -0.01); hairTop.castShadow = true;
+    const hairBang = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.15), hMat);
+    hairBang.position.set(0, 0.22, 0.13); hairBang.rotation.x = -0.18;
+    const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.16, 0.10), hMat);
+    hairBack.position.set(0, 0.12, -0.18);
+    head.add(hairTop, hairBang, hairBack);
   }
 
   if (headStyle === 'visor') {
