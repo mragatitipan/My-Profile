@@ -478,16 +478,30 @@ export function createTraffic(scene) {
   }
 
   const NPC_DIALOGS = [
-    "Raga currently works at PT. Nutech Integrasi in IT, Purchasing & General Affairs, building the IS-PGA web & mobile system.",
-    "At PT. Nutech Integrasi, his IS-PGA system handles QR asset tracking, procurement, network engineering, and WhatsApp automation.",
-    "Before Nutech, Raga was an IT Supervisor at PT. Rohtek Amanah Global for 2 years, building project operations & P&L systems.",
-    "Raga also teaches as a Freelance Lecturer at Cakrawala University, covering IoT, MQTT, Node-RED, and Computational Logic.",
-    "He earned his Master's in Electrical Engineering at Telkom University with a 3.82 GPA, researching NDN security & Machine Learning.",
-    "His Bachelor's in Computer Engineering at Telkom University featured a village digitalization project that earned an HKI copyright!"
+    [
+      "NPC A: \"Where does Raga work right now?\"",
+      "NPC B: \"At PT. Nutech Integrasi! He builds IS-PGA for procurement, QR assets & network engineering.\""
+    ],
+    [
+      "NPC A: \"Doesn't he also teach at Cakrawala University?\"",
+      "NPC B: \"Yes! In the Faculty of Artificial Intelligence & Information Systems, teaching IoT and Computational Logic.\""
+    ],
+    [
+      "NPC A: \"What did he do before joining PT. Nutech Integrasi?\"",
+      "NPC B: \"He was IT Supervisor at PT. Rohtek Amanah Global for 2 years, managing project P&L systems.\""
+    ],
+    [
+      "NPC A: \"Where did Raga study for his degrees?\"",
+      "NPC B: \"Telkom University! Bachelor's in Computer Engineering & Master's in Electrical Engineering (3.82 GPA).\""
+    ],
+    [
+      "NPC A: \"What was his Master's thesis about?\"",
+      "NPC B: \"Named Data Networking security & Machine Learning mitigation, published at SIET 2025 Bali!\""
+    ]
   ];
 
   function getNearbyChat(px, pz, time) {
-    let bestDist = 11;
+    let bestDist = 7.5;
     let bestIdx = -1;
     const allNpcs = [...parkWalkers, ...outerWalkers];
     for (let i = 0; i < allNpcs.length; i++) {
@@ -500,10 +514,11 @@ export function createTraffic(scene) {
       }
     }
     if (bestIdx === -1) return null;
-    const slot = Math.floor(time / 5) + bestIdx;
+    const convo = NPC_DIALOGS[bestIdx % NPC_DIALOGS.length];
+    const turn = Math.floor(time / 3.5) % 2;
     return {
-      text: NPC_DIALOGS[slot % NPC_DIALOGS.length],
-      speakerIdx: bestIdx,
+      text: convo[turn],
+      speakerIdx: bestIdx + turn,
       dist: bestDist
     };
   }
