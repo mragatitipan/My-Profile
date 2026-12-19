@@ -295,6 +295,15 @@ export function initWorldPreview(spotsData) {
 export function enterGame() {
   if (playing || transitioning) return;
   startBacksound();
+  if (!document.getElementById('dev-notice')) {
+    const notice = document.createElement('div');
+    notice.id = 'dev-notice';
+    notice.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:120;background:rgba(15,17,24,0.88);color:#f8fafc;border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 16px;font-size:12px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,0.4);max-width:90vw;';
+    notice.innerHTML = '<span>🚧 <b>Beta Notice:</b> This 3D interactive world is still in active development.</span><button style="background:none;border:none;color:#fda4af;cursor:pointer;font-weight:700;font-size:14px;padding:0 4px;" aria-label="Close">×</button>';
+    notice.querySelector('button').onclick = () => notice.remove();
+    document.body.appendChild(notice);
+    setTimeout(() => notice.remove(), 8000);
+  }
   if (activeCamera) transStartPos.copy(activeCamera.position);
   transStartLook.set(0, 4, 0);
   transTime = 0;
