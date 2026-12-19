@@ -8,6 +8,12 @@ import {createPlayer} from './player.js';
 import {createCameraRig} from './cameraRig.js';
 import {createTraffic} from './traffic.js';
 import {speakNPCDialog, toggleAudioMute, resetSpokenKey, isAudioMuted, startBacksound, stopBacksound} from './audio.js';
+
+addEventListener('unhandledrejection', e => {
+  if (String(e.reason?.message || e.reason).includes('message channel closed before a response was received')) {
+    e.preventDefault();
+  }
+});
 import {toggleLang, t} from './i18n.js';
 
 let playing = false;
