@@ -300,18 +300,20 @@ export function createTraffic(scene) {
       const v = vehicles[i];
       let desiredSpd = v.spd;
       let atRedLight = false;
+      let hardStop = false;
       if (!isGreen) {
+        const stopDist = v.len * 0.5 + 0.08;
         for (const za of zAngles) {
           const distToCross = (za - v.theta + Math.PI * 2) % (Math.PI * 2);
-          if (distToCross > 0.06 && distToCross < 0.22) {
+          if (distToCross >= stopDist && distToCross < stopDist + 0.16) {
             desiredSpd = 0;
             atRedLight = true;
+            if (distToCross <= stopDist + 0.05) hardStop = true;
           }
         }
       }
 
       const targetR = LANE_R[v.targetLane];
-      let hardStop = false;
 
       for (let j = 0; j < vehicles.length; j++) {
         if (i === j) continue;
