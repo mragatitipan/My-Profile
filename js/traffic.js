@@ -479,24 +479,24 @@ export function createTraffic(scene) {
 
   const NPC_DIALOGS = [
     [
-      "NPC A: \"Where does Raga work right now?\"",
-      "NPC B: \"At PT. Nutech Integrasi! He builds IS-PGA for procurement, QR assets & network engineering.\""
+      "Raka: \"Where does Raga work right now?\"",
+      "Dimas: \"At PT. Nutech Integrasi! He builds IS-PGA for procurement, QR assets & network engineering.\""
     ],
     [
-      "NPC A: \"Doesn't he also teach at Cakrawala University?\"",
-      "NPC B: \"Yes! In the Faculty of Artificial Intelligence & Information Systems, teaching IoT and Computational Logic.\""
+      "Sari: \"Doesn't he also teach at Cakrawala University?\"",
+      "Budi: \"Yes! In the Faculty of Artificial Intelligence & Information Systems, teaching IoT and Computational Logic.\""
     ],
     [
-      "NPC A: \"What did he do before joining PT. Nutech Integrasi?\"",
-      "NPC B: \"He was IT Supervisor at PT. Rohtek Amanah Global for 2 years, managing project P&L systems.\""
+      "Nadia: \"What did he do before joining PT. Nutech Integrasi?\"",
+      "Fajar: \"He was IT Supervisor at PT. Rohtek Amanah Global for 2 years, managing project P&L systems.\""
     ],
     [
-      "NPC A: \"Where did Raga study for his degrees?\"",
-      "NPC B: \"Telkom University! Bachelor's in Computer Engineering & Master's in Electrical Engineering (3.82 GPA).\""
+      "Kevin: \"Where did Raga study for his degrees?\"",
+      "Putri: \"Telkom University! Bachelor's in Computer Engineering & Master's in Electrical Engineering (3.82 GPA).\""
     ],
     [
-      "NPC A: \"What was his Master's thesis about?\"",
-      "NPC B: \"Named Data Networking security & Machine Learning mitigation, published at SIET 2025 Bali!\""
+      "Bagas: \"What was his Master's thesis about?\"",
+      "Tari: \"Named Data Networking security & Machine Learning mitigation, published at SIET 2025 Bali!\""
     ]
   ];
 
