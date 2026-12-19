@@ -108,17 +108,20 @@ export function createLegoMinifig({
   smile.position.set(0, -0.04, 0.2);
   head.add(smile);
 
-  // Variasi rambut / topi / visor / headset
+  // Variasi rambut / topi / visor / headset (menyatu rapat tanpa celah)
   if (headStyle === 'cap') {
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), absMat(0xea580c, 0.3));
-    cap.position.y = 0.09;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), absMat(0xea580c, 0.3));
+    cap.position.y = 0.07;
     const brim = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.18), absMat(0xc2410c, 0.3));
-    brim.position.set(0, 0.11, 0.22);
+    brim.position.set(0, 0.09, 0.22);
     head.add(cap, brim);
   } else {
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.238, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), absMat(hairColor, 0.28));
-    hair.position.set(0, 0.09, -0.01); hair.castShadow = true;
-    head.add(hair);
+    const hMat = absMat(hairColor, 0.28);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.232, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hMat);
+    hair.position.set(0, 0.065, 0); hair.castShadow = true;
+    const hairBand = new THREE.Mesh(new THREE.CylinderGeometry(0.224, 0.224, 0.07, 20), hMat);
+    hairBand.position.set(0, 0.085, 0);
+    head.add(hair, hairBand);
   }
 
   if (headStyle === 'visor') {
