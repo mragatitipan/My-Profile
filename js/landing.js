@@ -4,7 +4,7 @@ import {esc, ul} from './data.js';
 export function renderLanding(p) {
   const initial = (p.name || 'R').trim().charAt(0).toLowerCase();
   const s = p.site || {};
-  document.title = s.siteTitle || `${p.name} — Supervisor IT Engineering`;
+  document.title = 'Muhammad Raga Titipan';
   if (s.favicon) {
     let link = document.querySelector("link[rel~='icon']");
     if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
