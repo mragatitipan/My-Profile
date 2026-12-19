@@ -231,11 +231,16 @@ export function createPlayer(scene) {
     if (mixer) mixer.update(dt);
     const p = group.position;
 
-    if (input.jump && p.y <= 0.01) vy = 9.5;
-    if (p.y > 0 || vy > 0) {
+    const distC = Math.hypot(p.x, p.z);
+    const onCurb = Math.abs(distC - 50) < 0.45 || Math.abs(distC - 62) < 0.45 || Math.abs(distC - 68) < 0.45;
+    const groundY = onCurb ? 0.37 : distC < 42 ? 0.27 : 0.04;
+    if (input.jump && p.y <= groundY + 0.02) vy = 9.5;
+    if (p.y > groundY || vy > 0) {
       vy -= 24 * dt;
-      p.y = Math.max(0, p.y + vy * dt);
-      if (p.y === 0) vy = 0;
+      p.y = Math.max(groundY, p.y + vy * dt);
+      if (p.y === groundY) vy = 0;
+    } else {
+      p.y = groundY;
     }
 
     if (input.length <= 0.05) {
@@ -274,5 +279,9 @@ export function createPlayer(scene) {
     }
   }
 
-  return {group, update};
+  function setFirstPerson(isFPP) {
+    if (minifig?.userData?.head) minifig.userData.head.visible = !isFPP;
+  }
+
+  return {group, update, setFirstPerson};
 }

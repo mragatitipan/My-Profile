@@ -42,6 +42,7 @@
     {
       "role": "IT, Purchasing & General Affairs",
       "company": "PT. Nutech Integrasi",
+      "logo": "assets/logo/nutech.png",
       "period": "5 months, Present",
       "points": [
         "Built IS-PGA (Integrated System for Purchasing & General Affairs), a web and mobile system for office operations.",
@@ -57,6 +58,7 @@
     {
       "role": "Freelance Lecturer",
       "company": "Cakrawala University",
+      "logo": "assets/logo/cakrawala.jpg",
       "period": "Present",
       "points": [
         "Internet of Things (IoT): wireless protocols, MQTT and CoAP, Node-RED, cloud platforms, and edge computing.",
@@ -66,6 +68,7 @@
     {
       "role": "IT Supervisor",
       "company": "PT. Rohtek Amanah Global",
+      "logo": "assets/logo/rohtek.jpg",
       "period": "2 years",
       "points": [
         "Built a web-based system to streamline project operations.",

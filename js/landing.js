@@ -12,23 +12,7 @@ export function renderLanding(p) {
   }
 
   document.getElementById('landing-content').innerHTML = `
-    <nav class="topbar">
-      <div class="brand">
-        <div class="logo-box" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <circle cx="12" cy="11" r="2.5"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-name">${esc((p.name || 'MUHAMMAD RAGA TITIPAN').toUpperCase())}</div>
-          <div class="brand-sub">${esc((p.title || 'SUPERVISOR IT ENGINEERING').toUpperCase())}</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button id="btn-cv" class="pill-btn">VIEW CV</button>
-      </div>
-    </nav>
+    <nav class="topbar" style="display:none"></nav>
 
     <div class="hero-main">
       <p class="eyebrow"><span class="dot"></span> ${esc(s.heroEyebrow || 'NETWORK ENGINEERING · CYBER SECURITY')}</p>
@@ -62,7 +46,7 @@ export function renderLanding(p) {
     </div>
 
     <footer class="bottombar">
-      <span><span class="dot"></span> © ${new Date().getFullYear()} ${esc(p.name || 'Muhammad Raga Titipan, S.T., M.T.')}</span>
+      <span>© ${new Date().getFullYear()} MRT Developer</span>
       <span class="sep">|</span>
       <button id="btn-terms" class="link-btn">Terms &amp; Privacy</button>
     </footer>
@@ -121,7 +105,8 @@ export function renderLanding(p) {
   const termsModal = document.getElementById('terms-modal');
   document.getElementById('btn-how').onclick = () => howModal.style.display = 'flex';
   document.getElementById('close-how').onclick = () => howModal.style.display = 'none';
-  document.getElementById('btn-cv').onclick = () => cvModal.style.display = 'flex';
+  const btnCv = document.getElementById('btn-cv');
+  if (btnCv) btnCv.onclick = () => cvModal.style.display = 'flex';
   document.getElementById('close-cv').onclick = () => cvModal.style.display = 'none';
   document.getElementById('btn-terms').onclick = () => termsModal.style.display = 'flex';
   document.getElementById('close-terms').onclick = () => termsModal.style.display = 'none';

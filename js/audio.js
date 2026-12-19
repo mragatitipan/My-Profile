@@ -5,10 +5,59 @@ let muted = false;
 let lastSpokenKey = '';
 let audioCtx = null;
 
+let bgmTimer = null;
+let bgmPlaying = false;
+const CHORDS = [
+  [261.63, 329.63, 392.00, 493.88], // Cmaj7
+  [220.00, 261.63, 329.63, 392.00], // Am7
+  [174.61, 220.00, 261.63, 329.63], // Fmaj7
+  [196.00, 246.94, 293.66, 329.63], // G6
+];
+let chordIdx = 0;
+
+function playAmbientChord() {
+  if (muted || !bgmPlaying) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = CHORDS[chordIdx % CHORDS.length];
+    chordIdx++;
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = idx === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+      gain.gain.linearRampToValueAtTime(0.022, now + idx * 0.12 + 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + idx * 0.12 + 3.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 3.5);
+    });
+  } catch {}
+}
+
+export function startBacksound() {
+  if (bgmPlaying) return;
+  bgmPlaying = true;
+  if (!muted) playAmbientChord();
+  bgmTimer = setInterval(playAmbientChord, 3400);
+}
+
+export function stopBacksound() {
+  bgmPlaying = false;
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+}
+
 export const isAudioMuted = () => muted;
 export function toggleAudioMute() {
   muted = !muted;
   if (muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (!muted && bgmPlaying) playAmbientChord();
   return muted;
 }
 

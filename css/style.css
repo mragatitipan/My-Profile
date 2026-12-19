@@ -283,3 +283,57 @@ body.playing #landing-lang { display: none !important; }
   background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 75%);
 }
 #loader-canvas { opacity: 0.85; }
+#loader {
+  background: radial-gradient(circle at 50% 40%, #1c1018 0%, #090b10 70%) !important;
+  backdrop-filter: blur(18px);
+}
+#loader > div, .loader-card {
+  background: rgba(18, 20, 28, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  padding: 36px 40px !important;
+  backdrop-filter: blur(20px) !important;
+}
+#loader-bar {
+  background: linear-gradient(90deg, #e11d48, #fb7185) !important;
+  box-shadow: 0 0 14px rgba(225, 29, 72, 0.55) !important;
+}
+#loader-pct { color: #fda4af !important; font-weight: 600; }
+
+/* Sembunyikan hint WASD move, tombol VIEW CV, titik merah, dan header atas */
+.tips, #hud .tips, #btn-cv, .dot, #landing .topbar, #landing header { display: none !important; }
+
+/* Full Responsive Landing Page & Small Screens */
+@media (max-width: 768px) {
+  #landing { padding: 14px 16px max(22px, env(safe-area-inset-bottom)) !important; overflow-y: auto; overflow-x: hidden; min-height: 100dvh; box-sizing: border-box; }
+  #landing *, #landing *::before, #landing *::after { box-sizing: border-box; }
+  #landing .wrap, #landing #landing-content { padding: 0 !important; gap: 14px !important; min-height: calc(100dvh - 36px); width: 100% !important; max-width: 100% !important; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
+  #landing header, #landing .topbar { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: center !important; gap: 10px !important; width: 100% !important; }
+  #landing .brand { display: flex !important; align-items: center !important; justify-content: center !important; min-width: 0 !important; gap: 10px !important; overflow: hidden; }
+  #landing .brand > div { min-width: 0 !important; overflow: hidden; text-align: left; }
+  #landing .brand-name { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #landing .brand-sub { font-size: 9.5px !important; letter-spacing: 0.04em !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #landing .hero-main { padding: 16px 0 !important; margin: auto 0; max-width: 100% !important; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+  #landing .hero-kicker { justify-content: center; text-align: center; margin-bottom: 0 !important; }
+  #landing .hero-title, #landing .hero h1 { font-size: clamp(28px, 8.5vw, 42px) !important; line-height: 1.12 !important; text-align: center; margin: 0 !important; }
+  #landing .hero-sub { display: none !important; }
+  #landing .hero-cta { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 8px !important; width: 100%; justify-content: center; margin-top: 10px !important; }
+  #landing .hero-cta > * { flex: 1 1 auto; white-space: nowrap; justify-content: center; text-align: center; }
+  #landing .btn, #landing .hero-cta button, #landing .hero-cta a { padding: 10px 8px !important; font-size: 10px !important; }
+  #landing .socials, #landing .social-row, #landing .hero-links { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; width: 100% !important; }
+  #landing .socials a, #landing .social-row a, #landing .hero-links a { display: flex !important; align-items: center; justify-content: center !important; white-space: nowrap; padding: 7px 4px !important; font-size: 10px !important; min-width: 0; overflow: hidden; text-align: center; }
+  #landing footer, #landing .bottombar { display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center !important; justify-content: center !important; text-align: center !important; gap: 8px; font-size: 11px; padding-top: 6px; width: 100%; }
+}
+
+@media (max-width: 480px) {
+  #landing { padding: 12px !important; }
+  #landing .brand-name { font-size: 12px !important; }
+  #landing .brand-role { font-size: 9px !important; letter-spacing: 0.08em !important; }
+  #landing .hero-title, #landing .hero h1 { font-size: clamp(26px, 9vw, 34px) !important; }
+}
+
+@media (max-height: 640px) {
+  #landing .hero-main { padding: 10px 0 !important; }
+  #landing .hero-sub { margin: 10px 0 14px !important; }
+}

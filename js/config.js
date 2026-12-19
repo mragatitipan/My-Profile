@@ -1,8 +1,8 @@
 // Angka game. Konten (teks CV) ada di data/profile.json, posisi gedung di js/data.js.
 
 export const WORLD = {
-  radius: 110,         // radius kota lebih luas
-  walkLimit: 102,      // batas jalan karakter
+  radius: 140,         // radius kota lebih luas
+  walkLimit: 130,      // batas jalan karakter
   treeCount: 16,
   skyColor: 0xe2e8f0,
 };

@@ -7,7 +7,7 @@ import {createWorld} from './world.js';
 import {createPlayer} from './player.js';
 import {createCameraRig} from './cameraRig.js';
 import {createTraffic} from './traffic.js';
-import {speakNPCDialog, toggleAudioMute, resetSpokenKey, isAudioMuted} from './audio.js';
+import {speakNPCDialog, toggleAudioMute, resetSpokenKey, isAudioMuted, startBacksound, stopBacksound} from './audio.js';
 import {toggleLang, t} from './i18n.js';
 
 let playing = false;
@@ -113,10 +113,10 @@ export function initWorldPreview(spotsData) {
 
   setProgress(20, 'Initializing Renderer...');
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 420);
+  const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, 380);
   activeCamera = camera;
-  const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -148,7 +148,23 @@ export function initWorldPreview(spotsData) {
   clearTimeout(safetyTimer);
   setTimeout(hideOverlay, 250);
 
-  const interact = () => { if (playing && !isModalOpen() && nearSpot) openModal(nearSpot, spots); };
+  const interact = () => {
+    if (!playing || isModalOpen()) return;
+    if (nearSpot) openModal(nearSpot, spots);
+    else if (player && Math.hypot(player.group.position.x + 32, player.group.position.z - 34) < 6.0) {
+      const projSpot = spots.find(s => s.name === 'Projects');
+      if (projSpot) openModal({
+        name: '🖥️ RGA Workstation — Interactive Project PC',
+        html: `<div style="background:#090d16;border:2px solid #38bdf8;border-radius:12px;padding:14px;margin-bottom:10px">` +
+          `<div style="color:#38bdf8;font-weight:700;margin-bottom:8px">● RGA-OS v2.0 — Live Project Launcher</div>` +
+          projSpot.html +
+          `<p style="margin-top:10px"><a href="https://github.com/mragatitipan" target="_blank" rel="noopener" style="color:#f59e0b;font-weight:700">🔗 Open GitHub Repositories ↗</a></p></div>`,
+      }, spots);
+    }
+    else if (player && Math.hypot(player.group.position.x + 20.4, player.group.position.z - 3.5) < 3.2) {
+      window.open('https://wa.me/6285284068684', '_blank', 'noopener');
+    }
+  };
   initInput({onInteract: interact, onEscape: () => { if (playing) closeModal(); }});
   document.getElementById('back')?.addEventListener('click', exitGame);
   document.getElementById('stadium-exit')?.addEventListener('click', () => {
@@ -177,6 +193,7 @@ export function initWorldPreview(spotsData) {
   });
 
   const clock = new THREE.Clock();
+  let droneAngle = 0;
   function loop() {
     requestAnimationFrame(loop);
     const dt = Math.min(clock.getDelta(), .05);
@@ -205,12 +222,8 @@ export function initWorldPreview(spotsData) {
     if (playing) {
       if (!isModalOpen()) player.update(dt, getMoveInput(), rig.yaw, colliders, clock.elapsedTime);
       const p = player.group.position;
-      nearSpot = spots.find(s => Math.hypot(p.x - s.x, p.z - (s.z + 3.5)) < INTERACT_RADIUS) || null;
+      nearSpot = spots.find(s => Math.hypot(p.x - s.x, p.z - s.z) < 22.0) || null;
       setPrompt(nearSpot && !isModalOpen() ? t('promptPrefix') + nearSpot.name : '');
-
-      // Stadion UI saat berada di dalam area stadion (x: 0, z: 62)
-      const stUi = document.getElementById('stadium-ui');
-      if (stUi) stUi.style.display = Math.hypot(p.x, p.z - 62) < 20 ? 'flex' : 'none';
 
       // Bubble & Suara percakapan NPC tentang Muhammad Raga Titipan
       const chatEl = document.getElementById('npc-chat');
@@ -226,6 +239,7 @@ export function initWorldPreview(spotsData) {
       }
 
       rig.update(dt, p);
+      if (player) player.setFirstPerson?.(rig.pov);
     } else if (transitioning && player) {
       transTime = Math.min(1, transTime + dt / 1.0);
       const t = transTime < 0.5 ? 4 * transTime * transTime * transTime : 1 - Math.pow(-2 * transTime + 2, 3) / 2;
@@ -260,10 +274,10 @@ export function initWorldPreview(spotsData) {
         camera.updateProjectionMatrix();
       }
     } else {
-      // Diorama pulau/kota melayang yang indah dilihat dari jauh
-      const t = clock.elapsedTime * 0.12;
-      camera.position.set(Math.sin(t) * 62, 34, Math.cos(t) * 62);
-      camera.lookAt(0, 4, 0);
+      // Diorama pulau/kota melayang yang halus dilihat dari atas agar Monas utuh
+      droneAngle += dt * 0.12;
+      camera.position.set(Math.sin(droneAngle) * 84, 58, Math.cos(droneAngle) * 84);
+      camera.lookAt(0, 12, 0);
     }
 
     renderer.render(scene, camera);
@@ -280,6 +294,7 @@ export function initWorldPreview(spotsData) {
 /** Masuk dari landing page ke mode main dengan animasi kamera tersedot ke karakter. */
 export function enterGame() {
   if (playing || transitioning) return;
+  startBacksound();
   if (activeCamera) transStartPos.copy(activeCamera.position);
   transStartLook.set(0, 4, 0);
   transTime = 0;
@@ -290,6 +305,7 @@ export function enterGame() {
 /** Keluar dari mode 3D dengan animasi zoom-out halus kembali ke Landing Page. */
 export function exitGame() {
   if (exiting || transitioning) return;
+  stopBacksound();
   playing = false;
   closeModal();
   document.exitPointerLock?.();

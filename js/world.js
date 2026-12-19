@@ -4,6 +4,84 @@ import {WORLD, MODELS} from './config.js';
 import {createLegoMinifig} from './player.js';
 
 const gltfLoader = new GLTFLoader();
+const texLoader = new THREE.TextureLoader();
+
+function makeLogoBoard(url, w = 2.6, h = 1.4) {
+  const g = new THREE.Group();
+  // Backdrop 3D bertingkat (2-step)
+  const step1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, h + 0.5, 0.16), pbr(0x1e293b, 0.4, 0.4));
+  step1.position.z = -0.1;
+  const step2 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, h + 0.25, 0.12), pbr(0xffffff, 0.35, 0.05));
+  step2.position.z = -0.02;
+  const tex = texLoader.load(encodeURI(url));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const fg = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({map: tex, transparent: true})
+  );
+  fg.position.z = 0.06;
+  g.add(step1, step2, fg);
+  return g;
+}
+
+/** Halte Bus modern untuk ruang tunggu di celah antar bangunan */
+function makeBusStop() {
+  const g = new THREE.Group();
+  const metal = pbr(0x334155, 0.35, 0.65);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.24, 3.8), pbr(0xcbd5e1, 0.7, 0.1));
+  deck.position.y = 0.12; deck.receiveShadow = true;
+  const backGlass = new THREE.Mesh(new THREE.BoxGeometry(8.0, 2.8, 0.12), glassMat(0xbae6fd, 0.55));
+  backGlass.position.set(0, 1.6, -1.5);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.24, 3.6), pbr(0x0284c7, 0.35, 0.3));
+  roof.position.set(0, 3.25, -0.2); roof.castShadow = true;
+  [-3.8, 0, 3.8].forEach(px => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.1, 8), metal);
+    post.position.set(px, 1.65, -1.5);
+    g.add(post);
+  });
+  [-2.0, 2.0].forEach(bx => {
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.48, 0.75), pbr(0xf59e0b, 0.45, 0.1));
+    bench.position.set(bx, 0.48, -0.5);
+    g.add(bench);
+  });
+  const led = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.08, 0.3), new THREE.MeshBasicMaterial({color: 0xfef08a}));
+  led.position.set(0, 3.1, 0.2);
+  g.add(deck, backGlass, roof, led, makeLabel('BUS STOP · TRANSJAKARTA', 4.3, '#0284c7'));
+  return g;
+}
+
+/** Papan nama beton permanen besar & megah di ujung kanan depan gedung */
+function makeConcreteSign(text, accent = '#dc2626') {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.65, 1.8), pbr(0x475569, 0.8, 0.1));
+  base.position.y = 0.32; base.castShadow = true;
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(8.8, 2.2, 0.65), pbr(0xcbd5e1, 0.7, 0.1));
+  slab.position.y = 1.75; slab.castShadow = true;
+
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#1e293b'; x.fillRect(0, 0, 512, 128);
+  x.fillStyle = accent; x.fillRect(0, 110, 512, 18);
+  x.fillStyle = '#ffffff'; x.font = 'bold 42px Inter, sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(text, 256, 56);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.9), new THREE.MeshBasicMaterial({map: tex}));
+  face.position.set(0, 1.75, 0.34);
+  g.add(base, slab, face);
+  return g;
+}
+
+// Konfigurasi galeri proyek di dalam Portfolio Library (mudah diisi imageUrl, techStack, & liveUrl)
+export const PORTFOLIO_PROJECTS = [
+  {id: 'ispga', title: 'IS-PGA System', subtitle: 'Enterprise Web & Mobile', imageUrl: '', description: 'Integrated System for Purchasing & General Affairs at PT. Nutech Integrasi.', techStack: 'Laravel, React Native, MySQL', liveUrl: 'https://github.com/mragatitipan'},
+  {id: 'ndn', title: 'NDN Security ML', subtitle: 'Master Thesis Research', imageUrl: '', description: 'Python MiniNDN simulation & ML mitigation for Interest Flooding Attacks.', techStack: 'Python, MiniNDN, Ubuntu, ML', liveUrl: 'https://github.com/mragatitipan'},
+  {id: 'village', title: 'Village Digitalization', subtitle: 'Sindangresmi Platform', imageUrl: '', description: 'Web-based public service platform deployed during COVID-19 (HKI registered).', techStack: 'PHP, Laravel, MySQL', liveUrl: 'https://github.com/mragatitipan'},
+  {id: 'iot', title: 'IoT Monitoring', subtitle: 'Real-time Telemetry', imageUrl: '', description: 'MQTT/CoAP & Node-RED sensor dashboard with edge computing.', techStack: 'MQTT, Node-RED, React', liveUrl: 'https://github.com/mragatitipan'},
+  {id: 'face', title: 'Face Recognition', subtitle: 'Smart Attendance', imageUrl: '', description: 'High-accuracy attendance system for 1000+ concurrent users.', techStack: 'Python, OpenCV, Web', liveUrl: 'https://github.com/mragatitipan'},
+  {id: 'soon', title: 'Coming Soon', subtitle: 'Next Project', imageUrl: '', description: 'Placeholder slot ready for upcoming project screenshots.', techStack: 'Full-Stack', liveUrl: 'https://github.com/mragatitipan'},
+];
 
 /**
  * Helper modular untuk memuat aset .glb dari assets/models/.
@@ -96,6 +174,58 @@ function makeProceduralPBR(baseHex, speckA, speckB, repeatX = 1, repeatY = 1, si
   return {map, roughnessMap, bumpMap: roughnessMap, bumpScale: 0.03};
 }
 
+function makePavingTexture(repeat = 18) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#94a3b8'; x.fillRect(0, 0, 256, 256);
+  const w = 64, h = 32;
+  for (let r = 0; r < 8; r++) {
+    const off = (r % 2) * (w / 2);
+    for (let col = -1; col < 5; col++) {
+      x.fillStyle = (r + col) % 2 === 0 ? '#cbd5e1' : '#b8c4d4';
+      x.fillRect(col * w + off + 2, r * h + 2, w - 4, h - 4);
+    }
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeat, repeat);
+  return {map, bumpMap: map, bumpScale: 0.03};
+}
+
+function makeMerdekaMultiBatik() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  const bands = [
+    {bg: '#d6c7b2', fg: '#92400e', acc: '#b45309'},
+    {bg: '#cbd5e1', fg: '#1e3a8a', acc: '#2563eb'},
+    {bg: '#fef3c7', fg: '#78350f', acc: '#d97706'},
+    {bg: '#dcfce7', fg: '#166534', acc: '#15803d'},
+  ];
+  const tile = 32; // 16 baris x 16 kolom -> tiap 5 baris ganti pola & warna
+  for (let row = 0; row < 16; row++) {
+    const b = bands[Math.floor(row / 5) % bands.length];
+    for (let col = 0; col < 16; col++) {
+      const px = col * tile, py = row * tile;
+      x.fillStyle = b.bg; x.fillRect(px, py, tile, tile);
+      x.strokeStyle = b.fg; x.lineWidth = 1.5;
+      x.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+      if (Math.floor(row / 5) % 2 === 0) {
+        x.beginPath(); x.arc(px + 16, py + 16, 8, 0, Math.PI * 2); x.stroke();
+        x.fillStyle = b.acc; x.beginPath(); x.arc(px + 16, py + 16, 3, 0, Math.PI * 2); x.fill();
+      } else {
+        x.beginPath(); x.moveTo(px + 4, py + 4); x.lineTo(px + 28, py + 28); x.stroke();
+        x.fillStyle = b.acc; x.fillRect(px + 13, py + 13, 6, 6);
+      }
+    }
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(2, 2);
+  return {map, bumpMap: map, bumpScale: 0.02};
+}
+
 function makeBatikVariant(variant = 'kawung', repeat = 6) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const x = c.getContext('2d');
@@ -148,7 +278,7 @@ function createLights(scene) {
   const sun = new THREE.DirectionalLight(0xfff7ed, 1.85);
   sun.position.set(40, 56, 28);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.025;
   Object.assign(sun.shadow.camera, {left: -65, right: 65, top: 65, bottom: -65, near: 5, far: 160});
@@ -173,7 +303,7 @@ function createClouds(scene) {
       puff.scale.set(1.3, 0.8, 1);
       c.add(puff);
     }
-    c.position.set(-55 + i * 12, 29 + (i % 3) * 4, -40 + (i % 4) * 22);
+    c.position.set(-65 + i * 14, 54 + (i % 3) * 5, -50 + (i % 4) * 28);
     scene.add(c);
     clouds.push(c);
   }
@@ -190,150 +320,194 @@ function createConcreteCityGround(scene) {
   plaza.receiveShadow = true;
   scene.add(plaza);
 
-  const merdeka = new THREE.Mesh(
-    new THREE.BoxGeometry(42, 0.08, 42),
-    pbr(0xffffff, 0.78, 0.05, makeBatikVariant('kawung', 6))
-  );
-  merdeka.position.y = 0.04;
-  merdeka.receiveShadow = true;
-  scene.add(merdeka);
+  // Lingkaran 1: Taman Kota Hijau Lebih Tinggi (r = 42) + Tepi Rumput Jelas
+  const park = new THREE.Mesh(new THREE.CylinderGeometry(42, 42, 0.24, 64), pbr(0x16a34a, 0.88, 0.02));
+  park.position.y = 0.12; park.receiveShadow = true;
+  scene.add(park);
 
-  // Trotoar luar konsisten di keempat sisi jalan (y_top = 0.05, bebas Z-fighting dengan pad bangunan)
-  const walkNorth = new THREE.Mesh(
-    new THREE.BoxGeometry(64.6, 0.05, 3.2),
-    pbr(0xffffff, 0.8, 0.05, makeBatikVariant('megamendung', 5))
-  );
-  walkNorth.position.set(0, 0.025, -30.7); walkNorth.receiveShadow = true;
-  const walkSouth = new THREE.Mesh(
-    new THREE.BoxGeometry(64.6, 0.05, 3.2),
-    pbr(0xffffff, 0.8, 0.05, makeBatikVariant('parang', 5))
-  );
-  walkSouth.position.set(0, 0.025, 30.7); walkSouth.receiveShadow = true;
-  const walkWest = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 0.05, 58.2),
-    pbr(0xffffff, 0.8, 0.05, makeBatikVariant('geometris', 5))
-  );
-  walkWest.position.set(-30.7, 0.025, 0); walkWest.receiveShadow = true;
-  const walkEast = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 0.05, 58.2),
-    pbr(0xffffff, 0.8, 0.05, makeBatikVariant('geometris', 5))
-  );
-  walkEast.position.set(30.7, 0.025, 0); walkEast.receiveShadow = true;
-  scene.add(walkNorth, walkSouth, walkWest, walkEast);
+  // Tepi rumput 8 segmen busur dengan penutup bola di kedua ujungnya (tidak berlubang)
+  const rimMat = pbr(0x15803d, 0.85, 0.02);
+  const capGeo = new THREE.SphereGeometry(0.52, 10, 10);
+  const arcLen = Math.PI / 4 - 0.13;
+  for (let i = 0; i < 8; i++) {
+    const startA = i * (Math.PI / 4) + 0.065;
+    const endA = startA + arcLen;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(41.8, 0.52, 10, 12, arcLen), rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.rotation.z = startA;
+    rim.position.y = 0.34;
+    const cap1 = new THREE.Mesh(capGeo, rimMat);
+    cap1.position.set(Math.cos(startA) * 41.8, 0.34, Math.sin(startA) * 41.8);
+    const cap2 = new THREE.Mesh(capGeo, rimMat);
+    cap2.position.set(Math.cos(endA) * 41.8, 0.34, Math.sin(endA) * 41.8);
+    scene.add(rim, cap1, cap2);
+  }
 
-  // 4 Jalan Besar Medan Merdeka bertekstur aspal (kotak sempurna 50x50 tanpa overlap di sudut)
-  const roadPBR = makeProceduralPBR('#1e293b', '#273549', '#0f172a', 8, 2);
-  const roadMat = pbr(0xffffff, 0.85, 0.04, roadPBR);
-  [[0, -25, 57.2, 7.2], [0, 25, 57.2, 7.2], [-25, 0, 7.2, 42.8], [25, 0, 7.2, 42.8]].forEach(([x, z, w, d]) => {
-    const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), roadMat);
-    r.position.set(x, 0.025, z);
-    r.receiveShadow = true;
-    scene.add(r);
+  // Jalur Pejalan Kaki Radial + Ubin Batu Putih Rapi (sinkron dengan alas Monas)
+  const walkMat = pbr(0xf1f5f9, 0.72, 0.05, makeBatikVariant('geometris', 6));
+  [0, Math.PI / 4, Math.PI / 2, (Math.PI * 3) / 4].forEach(ang => {
+    const path = new THREE.Mesh(new THREE.BoxGeometry(84, 0.26, 4.0), walkMat);
+    path.rotation.y = ang; path.position.y = 0.135; path.receiveShadow = true;
+    scene.add(path);
   });
 
-  // Trotoar & Curb di tepi Lapangan Merdeka + sisi luar jalan (±29)
-  const curbMat = pbr(0xcbd5e1, 0.8, 0.05);
-  [
-    [0, -21.2, 42.8, 0.5], [0, 21.2, 42.8, 0.5], [-21.2, 0, 0.5, 42.8], [21.2, 0, 0.5, 42.8],
-    [0, -29.0, 58.6, 0.7], [0, 29.0, 58.6, 0.7], [-29.0, 0, 0.7, 58.6], [29.0, 0, 0.7, 58.6],
-  ].forEach(([x, z, w, d]) => {
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, d), curbMat);
-    curb.position.set(x, 0.07, z);
-    curb.receiveShadow = true;
+  // Alas Monas marmer diperbesar (r = 16) agar menyatu sempurna dengan Monas baru
+  const merdeka = new THREE.Mesh(
+    new THREE.CylinderGeometry(16.0, 16.0, 0.28, 48),
+    pbr(0xe2e8f0, 0.55, 0.1)
+  );
+  merdeka.position.y = 0.145; merdeka.receiveShadow = true;
+  const merdekaRing = new THREE.Mesh(new THREE.TorusGeometry(15.9, 0.2, 8, 48), pbr(0x475569, 0.5, 0.2));
+  merdekaRing.rotation.x = Math.PI / 2; merdekaRing.position.y = 0.26;
+  scene.add(merdeka, merdekaRing);
+
+  // 2 Kolam Air Mancur lengkap dengan tiang tengah, semburan air & cipratan
+  [-25, 25].forEach(fx => {
+    const cx = fx * 0.92, cz = fx * 0.38;
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.0, 0.55, 20), pbr(0xcbd5e1, 0.5, 0.1));
+    basin.position.set(cx, 0.28, cz);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.58, 20), glassMat(0x38bdf8, 0.8));
+    water.position.set(cx, 0.3, cz);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 1.3, 12), pbr(0xe2e8f0, 0.45, 0.1));
+    ped.position.set(cx, 0.8, cz);
+    const jet = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 12), glassMat(0xbae6fd, 0.75));
+    jet.rotation.x = Math.PI; jet.position.set(cx, 2.0, cz);
+    const splash = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.12, 8, 16), glassMat(0xe0f2fe, 0.85));
+    splash.rotation.x = Math.PI / 2; splash.position.set(cx, 2.75, cz);
+    scene.add(basin, water, ped, jet, splash);
+  });
+
+  // 16 Pohon LEGO tepat di tengah sektor rumput (di antara jalur putih, tidak menginjak jalan)
+  const treeCount = 16;
+  const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 2.6, 8), pbr(0x78350f, 0.9, 0.02), treeCount);
+  const crownInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.6, 1), pbr(0x15803d, 0.82, 0.02), treeCount);
+  trunkInst.castShadow = crownInst.castShadow = true;
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < treeCount; i++) {
+    const sector = i % 8;
+    const a = (sector + 0.5) * (Math.PI / 4); // tepat di tengah antar jalur radial!
+    const r = i < 8 ? 20 : 34;
+    const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
+    dummy.position.set(tx, 1.4, tz); dummy.updateMatrix(); trunkInst.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(tx, 3.2, tz); dummy.updateMatrix(); crownInst.setMatrixAt(i, dummy.matrix);
+  }
+  scene.add(trunkInst, crownInst);
+
+  // Layer 1: Running Line Merah (r = 42 s/d r = 46)
+  const runTrack = new THREE.Mesh(new THREE.RingGeometry(42, 46, 64), pbr(0xdc2626, 0.85, 0.02));
+  runTrack.rotation.x = -Math.PI / 2; runTrack.position.y = 0.032; runTrack.receiveShadow = true;
+  scene.add(runTrack);
+  [42.1, 44.0, 45.9].forEach(rr => {
+    const rl = new THREE.Mesh(new THREE.RingGeometry(rr, rr + 0.12, 64), pbr(0xffffff, 0.8));
+    rl.rotation.x = -Math.PI / 2; rl.position.y = 0.038;
+    scene.add(rl);
+  });
+
+  // Layer 2: Jalur Pesepeda (r = 46 s/d r = 50) abu-abu gelap elegan + garis putih pembatas
+  const bikeLane = new THREE.Mesh(new THREE.RingGeometry(46, 50, 64), pbr(0x334155, 0.85, 0.04));
+  bikeLane.rotation.x = -Math.PI / 2; bikeLane.position.y = 0.032; bikeLane.receiveShadow = true;
+  scene.add(bikeLane);
+  [46.1, 48.0, 49.88].forEach(br => {
+    const bl = new THREE.Mesh(new THREE.RingGeometry(br, br + 0.12, 64), pbr(0xffffff, 0.8));
+    bl.rotation.x = -Math.PI / 2; bl.position.y = 0.038;
+    scene.add(bl);
+  });
+
+  // Layer 3: Ring Road Melingkar Penuh (r = 50 s/d r = 62)
+  const roadRing = new THREE.Mesh(new THREE.RingGeometry(50, 62, 64), pbr(0x1e293b, 0.85, 0.04));
+  roadRing.rotation.x = -Math.PI / 2; roadRing.position.y = 0.025; roadRing.receiveShadow = true;
+  scene.add(roadRing);
+
+  const curbMat = pbr(0xcbd5e1, 0.75, 0.05);
+  [50, 62, 68].forEach(cr => {
+    const curb = new THREE.Mesh(new THREE.TorusGeometry(cr, 0.25, 8, 64), curbMat);
+    curb.rotation.x = Math.PI / 2; curb.position.y = 0.12;
     scene.add(curb);
   });
 
-  // Marka jalan putih (InstancedMesh untuk performa tinggi)
-  const lineGeo = new THREE.BoxGeometry(1, 0.06, 1);
-  const lineMat = pbr(0xf8fafc, 0.6, 0.02);
-  const lineMatrices = [];
-  const dummy = new THREE.Object3D();
-  for (let i = -24; i <= 24; i += 6) {
-    [[i, -25, 2.6, 0.2], [i, 25, 2.6, 0.2], [-25, i, 0.2, 2.6], [25, i, 0.2, 2.6]].forEach(([x, z, w, d]) => {
-      dummy.position.set(x, 0.035, z);
-      dummy.scale.set(w, 1, d);
-      dummy.updateMatrix();
-      lineMatrices.push(dummy.matrix.clone());
-    });
-  }
-  [[-21, -25], [21, -25], [-21, 25], [21, 25]].forEach(([zx, zz]) => {
-    for (let s = -2.4; s <= 2.4; s += 1.2) {
-      dummy.position.set(zx, 0.038, zz + s);
-      dummy.scale.set(1.8, 1, 0.45);
-      dummy.updateMatrix();
-      lineMatrices.push(dummy.matrix.clone());
+  // Rumput Hijau di luar trotoar (r = 68 s/d r = 140) + 32 Pohon Beragam (Bulat & Cemara)
+  const outerGrass = new THREE.Mesh(new THREE.RingGeometry(68, 140, 64), pbr(0x16a34a, 0.9, 0.02));
+  outerGrass.rotation.x = -Math.PI / 2; outerGrass.position.y = 0.01; outerGrass.receiveShadow = true;
+  scene.add(outerGrass);
+
+  const oTrees = 32;
+  const oTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 2.8, 8), pbr(0x78350f, 0.9), oTrees);
+  const oRound = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.8, 1), pbr(0x15803d, 0.82), oTrees / 2);
+  const oPine = new THREE.InstancedMesh(new THREE.ConeGeometry(1.6, 3.6, 8), pbr(0x166534, 0.82), oTrees / 2);
+  oTrunk.castShadow = oRound.castShadow = oPine.castShadow = true;
+  for (let i = 0; i < oTrees; i++) {
+    const a = (i / oTrees) * Math.PI * 2 + 0.1;
+    const r = i % 2 === 0 ? 106 : 116;
+    const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
+    dummy.position.set(tx, 1.4, tz); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); oTrunk.setMatrixAt(i, dummy.matrix);
+    if (i % 2 === 0) {
+      dummy.position.set(tx, 3.4, tz); dummy.updateMatrix(); oRound.setMatrixAt(i / 2, dummy.matrix);
+    } else {
+      dummy.position.set(tx, 3.8, tz); dummy.updateMatrix(); oPine.setMatrixAt((i - 1) / 2, dummy.matrix);
     }
-  });
-  const lineInst = new THREE.InstancedMesh(lineGeo, lineMat, lineMatrices.length);
-  lineMatrices.forEach((m, idx) => lineInst.setMatrixAt(idx, m));
-  scene.add(lineInst);
+  }
+  scene.add(oTrunk, oRound, oPine);
 
-  // Rambu lalu lintas
-  [[-21, -21], [21, -21], [-21, 21], [21, 21]].forEach(([x, z]) => {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 4.6, 10), pbr(0x334155, 0.4, 0.7));
-    pole.position.set(x, 2.3, z); pole.castShadow = true;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.35, 0.42), pbr(0x0f172a, 0.5, 0.4));
-    box.position.set(x, 4.25, z);
-    const red = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshBasicMaterial({color: 0xef4444}));
-    red.position.set(x, 4.6, z + 0.22);
-    const green = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshBasicMaterial({color: 0x22c55e}));
-    green.position.set(x, 3.9, z + 0.22);
-    scene.add(pole, box, red, green);
-  });
+  // Trotoar Lingkaran Luar (r = 62 s/d r = 68) bertekstur paving block
+  const outerSidewalk = new THREE.Mesh(
+    new THREE.RingGeometry(62, 68, 64),
+    pbr(0xffffff, 0.85, 0.04, makePavingTexture(20))
+  );
+  outerSidewalk.rotation.x = -Math.PI / 2; outerSidewalk.position.y = 0.032; outerSidewalk.receiveShadow = true;
+  scene.add(outerSidewalk);
 
-  // Pepohonan berlapis & Lampu Jalan (InstancedMesh)
-  const treeCoords = [
-    [-18, -18], [18, -18], [-18, 18], [18, 18],
-    [-29, -18], [-29, 18], [29, -18], [29, 18],
-    [-12, -29], [12, -29], [-12, 29], [12, 29],
-  ];
-  const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.26, 2.2, 8), pbr(0x78350f, 0.9, 0.02), treeCoords.length);
-  const crown1Inst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.35, 1), pbr(0x15803d, 0.85, 0.02), treeCoords.length);
-  const crown2Inst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.95, 1), pbr(0x22c55e, 0.85, 0.02), treeCoords.length);
-  trunkInst.castShadow = crown1Inst.castShadow = crown2Inst.castShadow = true;
-  treeCoords.forEach(([tx, tz], i) => {
-    dummy.scale.set(1, 1, 1);
-    dummy.position.set(tx, 1.1, tz); dummy.updateMatrix(); trunkInst.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(tx, 2.6, tz); dummy.updateMatrix(); crown1Inst.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(tx + 0.25, 3.45, tz - 0.15); dummy.updateMatrix(); crown2Inst.setMatrixAt(i, dummy.matrix);
-  });
-  scene.add(trunkInst, crown1Inst, crown2Inst);
+  // Marka jalan putus-putus melingkar (InstancedMesh) di R = 56
+  const dashGeo = new THREE.BoxGeometry(2.6, 0.04, 0.26);
+  const dashMat = pbr(0xf8fafc, 0.6, 0.02);
+  const dashInst = new THREE.InstancedMesh(dashGeo, dashMat, 60);
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 56, 0.035, Math.sin(a) * 56);
+    dummy.rotation.set(0, -a + Math.PI / 2, 0);
+    dummy.updateMatrix();
+    dashInst.setMatrixAt(i, dummy.matrix);
+  }
+  scene.add(dashInst);
 
-  const lampCoords = [[-21, -10], [-21, 10], [21, -10], [21, 10], [-10, -21], [10, -21], [-10, 21], [10, 21]];
-  const lampPoleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.12, 4.4, 8), pbr(0x1e293b, 0.35, 0.75), lampCoords.length);
-  const lampHeadInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({color: 0xfef9c3}), lampCoords.length);
-  lampCoords.forEach(([lx, lz], i) => {
-    dummy.scale.set(1, 1, 1);
-    dummy.position.set(lx, 2.2, lz); dummy.updateMatrix(); lampPoleInst.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(lx, 4.5, lz); dummy.updateMatrix(); lampHeadInst.setMatrixAt(i, dummy.matrix);
+  // Zebra Cross + Lampu Merah Aktif di 4 arah (R = 56)
+  const trafficLights = [];
+  [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].forEach(ang => {
+    const zc = new THREE.Group();
+    for (let s = -2.0; s <= 2.0; s += 1.0) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.045, 0.5), dashMat);
+      strip.position.set(56, 0.036, s);
+      zc.add(strip);
+    }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 4.6, 8), pbr(0x334155, 0.4, 0.7));
+    pole.position.set(49.5, 2.3, 2.6);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.3, 0.4), pbr(0x0f172a, 0.5, 0.4));
+    box.position.set(49.5, 4.2, 2.6);
+    const red = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({color: 0xef4444}));
+    red.position.set(49.5, 4.55, 2.82);
+    const green = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({color: 0x22c55e}));
+    green.position.set(49.5, 3.85, 2.82);
+    const redB = red.clone(); redB.position.z = 2.38;
+    const greenB = green.clone(); greenB.position.z = 2.38;
+    zc.add(pole, box, red, green, redB, greenB);
+    zc.rotation.y = ang;
+    scene.add(zc);
+    trafficLights.push({red, green}, {red: redB, green: greenB});
   });
-  scene.add(lampPoleInst, lampHeadInst);
+  return trafficLights;
 }
 
 function createMRTViaduct(scene) {
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(126, 0.65, 4.4), pbr(0x64748b, 0.8, 0.15));
-  deck.position.set(0, 7.15, -20); deck.castShadow = true; deck.receiveShadow = true;
-  scene.add(deck);
-
-  // Parapet kiri-kanan viaduct
-  [-2.05, 2.05].forEach(zOff => {
-    const parapet = new THREE.Mesh(new THREE.BoxGeometry(126, 0.55, 0.25), pbr(0x94a3b8, 0.75, 0.1));
-    parapet.position.set(0, 7.75, -20 + zOff);
-    scene.add(parapet);
-  });
-
-  // Pilar penyangga + pier cap
-  for (let x = -50; x <= 50; x += 16) {
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.8, 6.6, 12), pbr(0x475569, 0.82, 0.12));
-    pillar.position.set(x, 3.3, -20); pillar.castShadow = true;
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 4.2), pbr(0x64748b, 0.8, 0.12));
-    cap.position.set(x, 6.65, -20);
-    scene.add(pillar, cap);
-  }
-
-  const ringTrack = new THREE.Mesh(new THREE.TorusGeometry(96, 1.15, 8, 96), pbr(0x475569, 0.7, 0.25));
-  ringTrack.rotation.x = Math.PI / 2; ringTrack.position.y = 6.2;
+  // Rel MRT Melayang Lingkar Penuh (r = 76) tanpa membelah tengah kota
+  const ringTrack = new THREE.Mesh(new THREE.TorusGeometry(76, 1.25, 8, 96), pbr(0x475569, 0.7, 0.25));
+  ringTrack.rotation.x = Math.PI / 2; ringTrack.position.y = 7.15;
   scene.add(ringTrack);
+
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 7.0, 10), pbr(0x475569, 0.82, 0.12));
+    pillar.position.set(Math.cos(a) * 76, 3.5, Math.sin(a) * 76); pillar.castShadow = true;
+    scene.add(pillar);
+  }
 }
 
 function createMonas(scene) {
@@ -361,6 +535,7 @@ function createMonas(scene) {
   flame.position.y = 26.05;
 
   m.add(step1, step2, cup, tower, deck, flame);
+  m.scale.set(1.5, 1.85, 1.5); // Monas jauh lebih besar & menjulang tinggi tanpa menggeser layout
   scene.add(m);
 }
 
@@ -510,8 +685,8 @@ function createJakartaSkyline(scene) {
     scene.add(pole, board);
   });
 
-  // IT Infrastructure (digeser ke x: 50 agar bebas dari trotoar & gedung Rohtek/Nutech)
-  const dc = new THREE.Group(); dc.position.set(50, 0, 0);
+  // IT Infrastructure (dipindah ke blok Tech/Projects di barat daya: -56, 26)
+  const dc = new THREE.Group(); dc.position.set(-56, 0, 26);
   for (let i = 0; i < 3; i++) {
     const rack = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 1.2), pbr(0x0f172a, 0.4, 0.6));
     rack.position.set((i - 1) * 1.8, 1.6, 0); rack.castShadow = true;
@@ -551,7 +726,10 @@ function createJakartaSkyline(scene) {
   });
   const bench = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 3.4), pbr(0xf59e0b, 0.4, 0.2));
   bench.position.set(-0.5, 0.38, 0);
-  halte.add(hDeck, hRoof, bench, makeLabel('TRANSJAKARTA BUS STOP', 3.7, '#0284c7'));
+  // Telepon Halte WhatsApp
+  const hPhone = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.4, 0.5), pbr(0x22c55e, 0.3, 0.2));
+  hPhone.position.set(0.4, 0.9, -2.5);
+  halte.add(hDeck, hRoof, bench, hPhone, makeLabel('TRANSJAKARTA BUS STOP', 3.7, '#0284c7'));
   scene.add(halte);
 
   // Billboard Contact besar resolusi tinggi (1024x384) di depan jalur MRT (z: -15.5, bebas tabrakan kereta)
@@ -596,8 +774,8 @@ function createJakartaSkyline(scene) {
   bb.add(bbFrame, bbScreen);
   scene.add(bb);
 
-  // Stadion Bola Besar Proporsional (lapangan 28x18m, gawang 4.4x2.1m, pintu masuk utara lebar)
-  const st = new THREE.Group(); st.position.set(0, 0, 62);
+  // Stadion Gelora Bung Karno di sisi utara belakang Monas (0, -50) menghadap selatan (0, 0)
+  const st = new THREE.Group(); st.position.set(0, 0, -50); st.rotation.y = Math.PI;
   const oval = new THREE.Group(); oval.scale.set(2.8, 1.45, 1.95);
   const track = new THREE.Mesh(new THREE.RingGeometry(6.8, 9.2, 48), pbr(0xdc2626, 0.85, 0.02));
   track.rotation.x = -Math.PI / 2; track.position.y = 0.04;
@@ -778,7 +956,18 @@ function createJakartaSkyline(scene) {
   });
 
   const stadiumMatch = {
-    update(dt, time) {
+    update(dt, time, playerPos) {
+      // Animasi Contact / WhatsApp Booth saat pemain mendekat
+      const phoneSpot = (stadiumMatch.spots || []).find(s => s.type === 'phone');
+      const pa = phoneSpot?.group?.userData?.phoneAnim;
+      if (pa && playerPos) {
+        const near = Math.hypot(playerPos.x - phoneSpot.x, playerPos.z - phoneSpot.z) < 8.0;
+        pa.handset.position.y = 6.7 + (near ? Math.abs(Math.sin(time * 4)) * 0.4 : Math.sin(time * 1.5) * 0.1);
+        pa.handset.rotation.z = near ? Math.sin(time * 16) * 0.14 : 0;
+        const rs = near ? 1 + (time * 1.5) % 1.2 : 1;
+        pa.ripple.scale.setScalar(rs);
+        pa.ripple.material.opacity = near ? Math.max(0.1, 1 - (rs - 1) / 1.2) : 0.35;
+      }
       const bx = Math.sin(time * 0.75) * 11.2;
       const bz = 62 + Math.sin(time * 1.15) * 6.5;
       ball.position.set(bx, 0.34 + Math.abs(Math.sin(time * 3.5)) * 0.35, bz);
@@ -808,7 +997,7 @@ function createJakartaSkyline(scene) {
     [-21, 0, 3.2, 'CAREER PATH · WEST', '#f59e0b'],
     [21, 0, 3.2, 'CAREER PATH · EAST', '#f59e0b'],
     [-38, -22, 4.2, 'EDUCATION BLOCK · CAMPUS', '#dc2626'],
-    [38, 0, 4.2, 'WORK & EXPERIENCE BLOCK', '#2563eb'],
+    [42, 6, 13.5, 'WORK & EXPERIENCE BLOCK', '#2563eb'],
     [-38, 22, 4.2, 'PROJECTS & TECH BLOCK', '#38bdf8'],
   ].forEach(([sx, sz, sy, txt, col]) => {
     const lbl = makeLabel(txt, sy, col);
@@ -823,6 +1012,7 @@ function createJakartaSkyline(scene) {
 function createBuilding(spot) {
   const g = new THREE.Group();
   g.position.set(spot.x, 0, spot.z);
+  g.rotation.y = Math.atan2(-spot.x, -spot.z); // Semua gedung menghadap titik pusat Monas (0, 0)
 
   const buildProcedural = () => {
     if (spot.type === 'telkom') {
@@ -858,43 +1048,189 @@ function createBuilding(spot) {
       canopy.position.set(0, 2.4, 4.9);
       const roof = new THREE.Mesh(new THREE.ConeGeometry(8.6, 2.2, 4), pbr(0x7f1d1d, 0.35, 0.15));
       roof.position.y = 14.9; roof.rotation.y = Math.PI / 4;
-      g.add(podium, main, winInst, centerCurve, canopy, roof, makeLabel(spot.name, 16.8, '#dc2626'));
+      const tLogo = makeLogoBoard('assets/logo/telkom university.png', 3.4, 1.7);
+      tLogo.position.set(0, 11.8, 5.25);
+      g.add(podium, main, winInst, centerCurve, canopy, roof, tLogo);
     } else if (spot.type === 'rohtek') {
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.65, 10, 16), pbr(0xe2e8f0, 0.65, 0.15));
-      tower.position.set(0, 5, 0); tower.castShadow = true;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.2, 3.5), pbr(0x475569, 0.5, 0.45));
-      head.position.set(0, 10.2, 0); head.castShadow = true;
-      const silo = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 7, 16), pbr(0xcbd5e1, 0.45, 0.55));
-      silo.position.set(-3.2, 3.5, -1); silo.castShadow = true;
-      const hall = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.9, 4.6), pbr(0x94a3b8, 0.6, 0.3));
-      hall.position.set(2.8, 1.45, 0.5); hall.castShadow = true;
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 3.2, 10), pbr(0xf97316, 0.35, 0.7));
-      pipe.rotation.z = Math.PI / 2; pipe.position.set(-1.6, 5.2, -0.5);
-      g.add(tower, head, silo, hall, pipe, makeLabel(spot.name, 13.0, '#f97316'));
+      // PT. Rohtek Amanah Global: Kompleks Industri & Engineering Hijau (#16a34a) Unik
+      g.rotation.y = -Math.PI / 2;
+      const greenMat = pbr(0x16a34a, 0.4, 0.15);
+      const darkMat = pbr(0x1e293b, 0.5, 0.3);
+      const podium = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.4, 7.6), darkMat);
+      podium.position.y = 0.7; podium.castShadow = true;
+      const hall = new THREE.Mesh(new THREE.BoxGeometry(10.6, 6.8, 6.8), pbr(0xf8fafc, 0.5, 0.1));
+      hall.position.y = 4.8; hall.castShadow = true;
+      const greenBand = new THREE.Mesh(new THREE.BoxGeometry(10.9, 1.0, 7.0), greenMat);
+      greenBand.position.y = 7.6;
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.4, 6.9), glassMat(0x22c55e, 0.78));
+      glass.position.y = 4.6;
+      const bay = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 0.2), darkMat);
+      bay.position.set(0, 1.4, 3.45);
+      const cMast = new THREE.Mesh(new THREE.BoxGeometry(0.55, 10.5, 0.55), greenMat);
+      cMast.position.set(-5.6, 5.25, 0);
+      const cJib = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.45, 0.45), pbr(0x4ade80, 0.4, 0.3));
+      cJib.position.set(-3.0, 10.3, 0);
+      const doz = new THREE.Group(); doz.position.set(-2.8, 0, 4.8);
+      const dTrack = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.35, 2.0), darkMat); dTrack.position.y = 0.18;
+      const dBody = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.75, 1.5), pbr(0xfacc15, 0.35, 0.3)); dBody.position.y = 0.7;
+      const dCab = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.7, 0.9), glassMat(0x38bdf8, 0.7)); dCab.position.set(0, 1.35, -0.15);
+      const dBlade = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 0.2), pbr(0x475569, 0.4, 0.7)); dBlade.position.set(0, 0.4, 1.15);
+      doz.add(dTrack, dBody, dCab, dBlade);
+      const fl = new THREE.Group(); fl.position.set(2.8, 0, 4.8);
+      const fBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 1.5), greenMat); fBody.position.y = 0.45;
+      const fMast = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.8, 0.12), darkMat); fMast.position.set(0, 0.95, 0.85);
+      const fFork = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.9), pbr(0x94a3b8, 0.3, 0.8)); fFork.position.set(0, 0.25, 1.3);
+      fl.add(fBody, fMast, fFork);
+      const rLogo = makeLogoBoard('assets/logo/rohtek.jpg', 2.8, 1.3);
+      rLogo.position.set(0, 6.6, 3.6);
+      g.add(podium, hall, greenBand, glass, bay, cMast, cJib, doz, fl, rLogo);
     } else if (spot.type === 'nutech') {
-      const base = new THREE.Mesh(new THREE.BoxGeometry(8.6, 4.2, 6.2), pbr(0xf1f5f9, 0.6, 0.1));
-      base.position.y = 2.1; base.castShadow = true;
-      const arch = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.25, 8.7, 20, 1, false, 0, Math.PI), pbr(0x1d4ed8, 0.35, 0.45));
-      arch.rotation.z = Math.PI / 2; arch.position.y = 4.2;
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.5, 6.3), pbr(0xf97316, 0.4, 0.3));
-      stripe.position.y = 3.8;
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.4, 6.26), glassMat(0x38bdf8, 0.8));
-      glass.position.y = 2.0;
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 1.5), pbr(0x1e293b, 0.3, 0.7));
-      canopy.position.set(0, 2.5, 3.5);
-      g.add(base, arch, stripe, glass, canopy, makeLabel(spot.name, 8.8, '#2563eb'));
-    } else {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(6.2, 5.6, 6.2), pbr(0xf1f5f9, 0.65, 0.1));
-      body.position.y = 2.8; body.castShadow = true; body.receiveShadow = true;
-      const accent = new THREE.Mesh(new THREE.BoxGeometry(6.35, 0.8, 6.35), pbr(spot.color, 0.4, 0.25));
-      accent.position.y = 5.3;
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.3, 6.28), glassMat(0x38bdf8, 0.82));
+      // PT. Nutech Integrasi: Brand Identity (#F26522 Oranye, #4A4F55 Abu-abu Metalik, #F5F7FA Putih)
+      g.rotation.y = -Math.PI / 2;
+      const whiteMat = pbr(0xf5f7fa, 0.72, 0.05);
+      const metalMat = pbr(0x4a4f55, 0.35, 0.65);
+      const orangeMat = pbr(0xf26522, 0.35, 0.25);
+
+      const podium = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.4, 7.6), metalMat);
+      podium.position.y = 0.7; podium.castShadow = true;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(10.8, 6.8, 6.8), whiteMat);
+      base.position.y = 4.8; base.castShadow = true;
+      const topTrim = new THREE.Mesh(new THREE.BoxGeometry(11.1, 0.45, 7.1), orangeMat);
+      topTrim.position.y = 8.3;
+
+      // Curtain Wall Kaca Reflektif + Mullions (vertikal & horizontal)
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(7.8, 4.6, 6.9), glassMat(0x1e3a5f, 0.85));
+      glass.position.y = 4.6;
+      for (let mx = -3.6; mx <= 3.6; mx += 1.8) {
+        const vMul = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.7, 6.98), metalMat);
+        vMul.position.set(mx, 4.6, 0);
+        g.add(vMul);
+      }
+      [3.4, 4.6, 5.8].forEach(my => {
+        const hMul = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.12, 6.98), metalMat);
+        hMul.position.set(0, my, 0);
+        g.add(hMul);
+      });
+
+      // Kisi-kisi / Louvers vertikal beraksen oranye di sisi kiri & kanan
+      [-4.6, -4.2, 4.2, 4.6].forEach(lx => {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.6, 0.35), orangeMat);
+        fin.position.set(lx, 4.8, 3.45);
+        g.add(fin);
+      });
+
+      // Kanopi Pintu Masuk + Tiang + Lampu Downlight Hangat + Planter Box & Bollard
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.25, 2.0), metalMat);
+      canopy.position.set(0, 2.7, 4.3); canopy.castShadow = true;
+      [-1.9, 1.9].forEach(px => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 8), metalMat);
+        pole.position.set(px, 1.35, 5.1);
+        const planter = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.8), metalMat);
+        planter.position.set(px * 1.4, 0.25, 3.9);
+        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), pbr(0x16a34a, 0.8));
+        bush.position.set(px * 1.4, 0.65, 3.9);
+        g.add(pole, planter, bush);
+      });
+      const downlight = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.4), new THREE.MeshBasicMaterial({color: 0xfef08a}));
+      downlight.position.set(0, 2.55, 4.3);
+      // Bollards abu-abu dengan ujung oranye
+      [-3.6, -1.8, 1.8, 3.6].forEach(bx => {
+        const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.75, 8), metalMat);
+        bol.position.set(bx, 0.38, 5.6);
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.14, 8), orangeMat);
+        tip.position.set(bx, 0.78, 5.6);
+        g.add(bol, tip);
+      });
+
+      // Signage Backdrop 3D (Neon Box / Fascia Panel menonjol) + Logo Nutech
+      const fascia = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.75, 0.35), metalMat);
+      fascia.position.set(0, 7.6, 3.6);
+      const fasciaFrame = new THREE.Mesh(new THREE.BoxGeometry(3.92, 1.85, 0.25), orangeMat);
+      fasciaFrame.position.set(0, 7.6, 3.52);
+      const nLogo = makeLogoBoard('assets/logo/nutech.png', 3.1, 1.3);
+      nLogo.position.set(0, 7.6, 3.82);
+
+      // Rooftop Parapet + AC Units + Solar Panel + Miniatur Kereta/Pesawat/Kapal
+      [[-5.25, 0, 0.3, 7.0], [5.25, 0, 0.3, 7.0], [0, -3.35, 10.8, 0.3], [0, 3.35, 10.8, 0.3]].forEach(([rx, rz, rw, rd]) => {
+        const para = new THREE.Mesh(new THREE.BoxGeometry(rw, 0.45, rd), whiteMat);
+        para.position.set(rx, 8.75, rz);
+        g.add(para);
+      });
+      const acUnit = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.0), metalMat);
+      acUnit.position.set(-3.2, 8.85, -2.0);
+      const solar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 1.4), pbr(0x1e3a8a, 0.2, 0.6));
+      solar.rotation.x = 0.25; solar.position.set(3.2, 8.8, -2.0);
+
+      const tr = new THREE.Group(); tr.position.set(0, 8.55, 0.6);
+      const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 1.8), whiteMat); trBody.position.y = 0.7;
+      const trWin = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.6, 1.85), pbr(0x0f172a, 0.2, 0.6)); trWin.position.y = 0.9;
+      tr.add(trBody, trWin);
+      const pl = new THREE.Group(); pl.position.set(-3.4, 9.2, 0.6);
+      const plFus = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.8, 12), whiteMat); plFus.rotation.z = Math.PI / 2;
+      const plWing = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 3.0), orangeMat);
+      const plTail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.1), metalMat); plTail.position.set(-1.1, 0.4, 0);
+      pl.add(plFus, plWing, plTail);
+      const sh = new THREE.Group(); sh.position.set(3.4, 8.6, 0.6);
+      const shHull = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.65, 1.3), metalMat); shHull.position.y = 0.32;
+      const shCab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.65, 0.95), whiteMat); shCab.position.y = 0.95;
+      const shFun = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.55, 8), orangeMat); shFun.position.set(-0.2, 1.45, 0);
+      sh.add(shHull, shCab, shFun);
+
+      g.add(podium, base, topTrim, glass, canopy, downlight, fascia, fasciaFrame, nLogo, acUnit, solar, tr, pl, sh, makeLabel(spot.name, 11.6, '#f26522'));
+    } else if (spot.type === 'cakrawala') {
+      // Cakrawala University: Gedung Kampus Megah (#0b465c & putih, bebas Z-fighting atap)
+      g.rotation.y = -Math.PI / 2;
+      const podium = new THREE.Mesh(new THREE.BoxGeometry(11.4, 1.5, 7.6), pbr(0x0b465c, 0.4, 0.15));
+      podium.position.y = 0.75; podium.castShadow = true;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(10.6, 6.8, 6.6), pbr(0xf8fafc, 0.45, 0.08));
+      base.position.y = 4.9; base.castShadow = true;
+      const tealBand = new THREE.Mesh(new THREE.BoxGeometry(10.9, 1.2, 6.8), pbr(0x0b465c, 0.35, 0.15));
+      tealBand.position.y = 7.95;
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(4.2, 9.2, 5.2), pbr(0x0b465c, 0.35, 0.15));
+      wing.position.y = 4.8; wing.castShadow = true;
+      const win = new THREE.Mesh(new THREE.BoxGeometry(8.6, 4.4, 6.75), glassMat(0x38bdf8, 0.8));
+      win.position.y = 4.6;
+      const can = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.3, 1.8), pbr(0x0b465c, 0.35, 0.2));
+      can.position.set(0, 2.2, 4.1);
+      const cLogo = makeLogoBoard('assets/logo/cakrawala.jpg', 2.6, 1.3);
+      cLogo.position.set(0, 7.95, 3.55);
+      g.add(podium, base, tealBand, wing, win, can, cLogo);
+    } else if (spot.type === 'phone') {
+      // Bangunan Telepon Besar (Contact / WhatsApp #25D366) + Animasi Ring & Ripple
+      const booth = new THREE.Mesh(new THREE.BoxGeometry(4.4, 6.4, 4.4), pbr(0x25d366, 0.28, 0.2));
+      booth.position.y = 3.2; booth.castShadow = true;
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.2, 4.5), glassMat(0xdcfce7, 0.75));
       glass.position.y = 3.2;
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 0.16), pbr(0x0f172a, 0.3, 0.6));
-      door.position.set(0, 1.1, 3.12);
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.2, 1.2), pbr(0x1e293b, 0.35, 0.7));
-      canopy.position.set(0, 2.35, 3.6);
-      g.add(body, accent, glass, door, canopy, makeLabel(spot.name, 7.4));
+      const handset = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.42, 10, 18, Math.PI), pbr(0xffffff, 0.25, 0.3));
+      handset.position.set(0, 6.7, 0);
+      const ripple = new THREE.Mesh(
+        new THREE.RingGeometry(2.8, 3.2, 32),
+        new THREE.MeshBasicMaterial({color: 0x25d366, transparent: true, opacity: 0.7, side: THREE.DoubleSide})
+      );
+      ripple.rotation.x = -Math.PI / 2; ripple.position.y = 0.08;
+      g.userData.phoneAnim = {handset, ripple};
+      g.add(booth, glass, handset, ripple, makeLabel('Contact / WhatsApp', 9.2, '#25d366'));
+    } else {
+      // Portfolio Library (menghadap +Z ke Monas, tanpa tag mengambang di atap)
+      const podium = new THREE.Mesh(new THREE.BoxGeometry(13.6, 1.4, 9.0), pbr(0x334155, 0.6, 0.2));
+      podium.position.y = 0.7; podium.castShadow = true;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(12.6, 6.8, 8.0), pbr(0xf8fafc, 0.5, 0.08));
+      body.position.y = 4.8; body.castShadow = true;
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.8, 8.8), pbr(0x1e293b, 0.4, 0.25));
+      roof.position.y = 8.6; roof.castShadow = true;
+      const ped = new THREE.Mesh(new THREE.ConeGeometry(7.2, 2.2, 4), pbr(0x3b82f6, 0.4, 0.2));
+      ped.rotation.y = Math.PI / 4; ped.position.y = 10.1;
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.4, 8.15), glassMat(0x38bdf8, 0.82));
+      glass.position.y = 4.8;
+      // 4 Pilar klasik di fasad depan (+Z)
+      [-4.8, -2.0, 2.0, 4.8].forEach(px => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 7.2, 12), pbr(0xe2e8f0, 0.5, 0.1));
+        col.position.set(px, 4.4, 4.2); col.castShadow = true;
+        g.add(col);
+      });
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.3, 2.0), pbr(0x1e293b, 0.35, 0.5));
+      canopy.position.set(0, 2.6, 4.8);
+      g.add(podium, body, roof, ped, glass, canopy);
     }
   };
 
@@ -907,69 +1243,214 @@ function createBuilding(spot) {
   return g;
 }
 
-/** Bangun dunia Mini Jakarta. Return {spots, colliders, craneArm, heli, stadiumMatch, clouds}. */
-export function createWorld(scene, spotsData) {
-  scene.background = new THREE.Color(WORLD.skyColor);
-  scene.fog = new THREE.Fog(0xbae6fd, 68, 165);
-  createLights(scene);
-  const clouds = createClouds(scene);
-  createConcreteCityGround(scene);
-  createMRTViaduct(scene);
-  createMonas(scene);
-  createPreparationLots(scene);
-  const {craneArm, heli, stadiumMatch} = createJakartaSkyline(scene);
+/** Jalan Layang Kereta Api Beton Megah di Lingkaran Paling Ujung (r = 128) sebagai pembatas akhir dunia */
+function createOuterElevatedRailway(scene, colliders) {
+  const R = 128;
+  const deck = new THREE.Mesh(new THREE.RingGeometry(R - 3.2, R + 3.2, 96), pbr(0x64748b, 0.78, 0.15, {side: THREE.DoubleSide}));
+  deck.rotation.x = -Math.PI / 2; deck.position.y = 8.0; deck.receiveShadow = true;
+  scene.add(deck);
 
-  // Siapkan kavling karier terukur (LEGO baseplate + patok sudut) untuk setiap milestone Career Quest
-  const careerPlotMat = pbr(0x475569, 0.3, 0.05);
-  const careerPostMat = pbr(0xf59e0b, 0.4, 0.3);
-  const spots = spotsData.map(s => {
-    const plot = new THREE.Group();
-    plot.position.set(s.x, 0, s.z);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(12, 0.09, 9), careerPlotMat);
-    pad.position.y = 0.045; pad.receiveShadow = true;
-    plot.add(pad);
-    [[-5.8, -4.3], [5.8, -4.3], [-5.8, 4.3], [5.8, 4.3]].forEach(([px, pz]) => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.6, 8), careerPostMat);
-      post.position.set(px, 0.3, pz);
-      plot.add(post);
-    });
-    scene.add(plot);
-
-    const g = createBuilding(s);
-    scene.add(g);
-    return {...s, group: g, plotSize: {w: 12, d: 9}};
+  // Dinding parapet beton kiri & kanan
+  [R - 3.0, R + 3.0].forEach(pr => {
+    const para = new THREE.Mesh(new THREE.TorusGeometry(pr, 0.38, 8, 96), pbr(0x94a3b8, 0.7, 0.12));
+    para.rotation.x = Math.PI / 2; para.position.y = 8.35;
+    scene.add(para);
   });
 
-  const colliders = [
-    // Monas pusat (podium + tugu)
-    {x: 0, z: 0, hw: 6.2, hd: 6.2},
-    // 5 Gedung Career Quest (mundur seragam di x = ±42, z = -40, jauh dari trotoar ±32.3)
-    {x: -42, z: -8, hw: 4.2, hd: 7.4},  // Telkom University
-    {x: 42, z: -12, hw: 5.2, hd: 3.0},  // Rohtek
-    {x: 42, z: 12, hw: 4.5, hd: 3.3},   // Nutech
-    {x: -42, z: 12, hw: 3.3, hd: 3.3},  // Projects
-    {x: 0, z: -40, hw: 3.3, hd: 3.3},   // Contact
-    // Landmark Skyline
-    {x: -56, z: 0, r: 5.0},             // Tech Hub bebas tabrakan Telkom
-    {x: 50, z: 0, hw: 4.2, hd: 2.0},    // Data Center bebas tabrakan
-    {x: -20.4, z: 6, hw: 1.3, hd: 3.3}, // Halte
-    {x: 34, z: -34, hw: 3.2, hd: 3.2},  // Konstruksi
-    // Towers
-    {x: -34, z: -34, hw: 4.2, hd: 4.2},
-    {x: 42, z: -30, hw: 4.2, hd: 4.2},
-    {x: -44, z: -12, hw: 4.2, hd: 4.2},
-    {x: 44, z: 14, hw: 4.2, hd: 4.2},
-    {x: -18, z: -43, hw: 4.5, hd: 4.2},
-    {x: 18, z: -43, hw: 4.2, hd: 4.2},
-    // Rumah Hobbit
-    {x: -36, z: -28, r: 3.5},
-    {x: -44, z: -28, r: 3.5},
-  ];
-  for (let x = -50; x <= 50; x += 16) colliders.push({x, z: -20, r: 0.9});
-  // Collider dinding stadion besar (menyisakan pintu masuk lebar di sisi utara)
-  for (let a = 0.45; a < Math.PI * 2 - 0.45; a += 0.25) {
-    colliders.push({x: Math.sin(a) * 34, z: 62 - Math.cos(a) * 24, r: 1.8});
-  }
+  // Rel baja ganda
+  [R - 1.1, R + 1.1].forEach(rr => {
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.1, 6, 96), pbr(0xcbd5e1, 0.25, 0.85));
+    rail.rotation.x = Math.PI / 2; rail.position.y = 8.12;
+    scene.add(rail);
+  });
 
-  return {spots, colliders, craneArm, heli, stadiumMatch, clouds};
+  // Bantalan rel (InstancedMesh)
+  const sleepInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.12, 3.2), pbr(0x334155, 0.85, 0.1), 120);
+  const dm = new THREE.Object3D();
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2;
+    dm.position.set(Math.cos(a) * R, 8.05, Math.sin(a) * R);
+    dm.rotation.set(0, -a, 0);
+    dm.updateMatrix();
+    sleepInst.setMatrixAt(i, dm.matrix);
+  }
+  scene.add(sleepInst);
+
+  // 24 Pilar Beton Megah + Pier Cap (InstancedMesh) + Collider
+  const pilCount = 24;
+  const pilInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.9, 1.2, 7.6, 12), pbr(0x475569, 0.8, 0.12), pilCount);
+  const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(6.2, 0.8, 2.8), pbr(0x64748b, 0.78, 0.12), pilCount);
+  pilInst.castShadow = capInst.castShadow = true;
+  for (let i = 0; i < pilCount; i++) {
+    const a = (i / pilCount) * Math.PI * 2;
+    const px = Math.cos(a) * R, pz = Math.sin(a) * R;
+    dm.position.set(px, 3.8, pz); dm.rotation.set(0, 0, 0); dm.updateMatrix(); pilInst.setMatrixAt(i, dm.matrix);
+    dm.position.set(px, 7.6, pz); dm.rotation.set(0, -a, 0); dm.updateMatrix(); capInst.setMatrixAt(i, dm.matrix);
+    colliders.push({x: px, z: pz, r: 1.4});
+  }
+  scene.add(pilInst, capInst);
+}
+
+/** Bangun dunia dasar dari 0: hanya Monas, Taman Lingkaran (r=42), Ring Road (r=50..62), & Rel Layang (r=128). */
+export function createWorld(scene, spotsData) {
+  scene.background = new THREE.Color(WORLD.skyColor);
+  scene.fog = new THREE.Fog(0xbae6fd, 90, 260);
+  createLights(scene);
+  const clouds = createClouds(scene);
+  const trafficLights = createConcreteCityGround(scene);
+  createMonas(scene);
+
+  const colliders = [
+    {x: 0, z: 0, hw: 9.4, hd: 9.4}, // Monas pusat diperbesar
+    {x: -23, z: -9.5, r: 3.1},      // Kolam Air Mancur Kiri
+    {x: 23, z: 9.5, r: 3.1},        // Kolam Air Mancur Kanan
+  ];
+  for (let i = 0; i < 16; i++) {
+    const a = ((i % 8) + 0.5) * (Math.PI / 4);
+    const r = i < 8 ? 20 : 34;
+    colliders.push({x: Math.cos(a) * r, z: Math.sin(a) * r, r: 0.5});
+  }
+  createOuterElevatedRailway(scene, colliders);
+
+  const spots = spotsData.map(s => {
+    const g = createBuilding(s);
+    g.scale.set(3.4, 2.0, 2.0); // Lebar penuh sektor pizza & sangat megah
+    const yaw = Math.atan2(-s.x, -s.z);
+    g.rotation.y = yaw;
+    scene.add(g);
+
+    // Jalan penghubung + curb pembatas sisi kiri & kanan dari trotoar (r=68) ke pintu gedung
+    const dirX = Math.sin(yaw), dirZ = Math.cos(yaw);
+    const rightX = dirZ, rightZ = -dirX;
+    const path = new THREE.Mesh(new THREE.BoxGeometry(8, 0.06, 12), pbr(0xe2e8f0, 0.75, 0.05));
+    path.position.set(s.x + dirX * 11, 0.03, s.z + dirZ * 11);
+    path.rotation.y = yaw; path.receiveShadow = true;
+    scene.add(path);
+    [-4.2, 4.2].forEach(sideOff => {
+      const pCurb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 12), pbr(0xcbd5e1, 0.75, 0.05));
+      pCurb.position.set(s.x + dirX * 11 + rightX * sideOff, 0.11, s.z + dirZ * 11 + rightZ * sideOff);
+      pCurb.rotation.y = yaw;
+      scene.add(pCurb);
+    });
+
+    // Papan nama beton adaptif: ujung kanannya sejajar persis dengan sudut kanan gedung & bebas jalan masuk
+    const bHalfW = s.type === 'telkom' ? 25.1 : 19.3; // setengah lebar aktual gedung setelah scale 3.4
+    const availW = Math.max(4.5, bHalfW - 5.2);       // ruang aman antara tepi jalan masuk (+4.2) dan ujung kanan gedung
+    const signScale = Math.min(1.35, availW / 9.6);
+    const signHalfW = 4.8 * signScale;
+    const signSide = s.type === 'telkom' ? -1 : 1;     // Telkom di kiri, Cakrawala di kanan agar simetris & tidak mepet Halte
+    const signOffset = signSide * (bHalfW - signHalfW);
+    const sign = makeConcreteSign(s.name, '#' + (s.color || 0x3b82f6).toString(16).padStart(6, '0'));
+    sign.scale.setScalar(signScale);
+    sign.position.set(s.x + dirX * 11 + rightX * signOffset, 0, s.z + dirZ * 11 + rightZ * signOffset);
+    sign.rotation.y = yaw;
+    scene.add(sign);
+
+    colliders.push({x: s.x, z: s.z, r: 20.0});
+    return {...s, group: g};
+  });
+
+  const stadiumMatch = {
+    update(dt, time) {
+      const isGreen = (time % 10) >= 6;
+      trafficLights.forEach(tl => {
+        tl.red.visible = !isGreen;
+        tl.green.visible = isGreen;
+      });
+      activeCranes.forEach((arm, idx) => {
+        arm.rotation.y = Math.sin(time * 0.45 + idx * 1.4) * 0.85;
+      });
+    },
+  };
+
+/** Area Konstruksi (Under Construction + Police Line + Crane Raksasa + Alat Berat) */
+function createConstructionZone(scene, x, z, colliders) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  const yaw = Math.atan2(-x, -z);
+  g.rotation.y = yaw;
+
+  // Struktur gedung setengah jadi + perancah
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 12), new THREE.MeshStandardMaterial({color: 0x9ca3af, wireframe: true}));
+  frame.position.y = 7;
+  const core = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 8), pbr(0x64748b, 0.85, 0.1));
+  core.position.y = 5; core.castShadow = true;
+
+  // Crane Raksasa Dinamis (lengan + kabel + muatan bergerak)
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.9, 24, 0.9), pbr(0xeab308, 0.4, 0.6));
+  mast.position.set(-7, 12, 0);
+  const arm = new THREE.Group();
+  arm.position.set(-7, 24, 0);
+  const jib = new THREE.Mesh(new THREE.BoxGeometry(18, 0.8, 0.8), pbr(0xfacc15, 0.4, 0.6));
+  jib.position.set(5, 0, 0);
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 8, 6), pbr(0x0f172a, 0.5));
+  cable.position.set(11, -4, 0);
+  const load = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 2.2), pbr(0xf97316, 0.5));
+  load.position.set(11, -8, 0);
+  arm.add(jib, cable, load);
+  g.userData.craneArm = arm;
+
+  // Police Line / Garis Pembatas Kuning-Hitam mengelilingi area
+  const tapeMat = pbr(0xfacc15, 0.5, 0.1);
+  [[-10, 0, 0.18, 16], [10, 0, 0.18, 16], [0, -8, 20, 0.18], [0, 8, 20, 0.18]].forEach(([tx, tz, tw, td]) => {
+    const tape = new THREE.Mesh(new THREE.BoxGeometry(tw, 0.16, td), tapeMat);
+    tape.position.set(tx, 1.1, tz);
+    g.add(tape);
+  });
+
+  // Eskavator kuning + pengemudi
+  const exc = new THREE.Group(); exc.position.set(6, 0, 5.5);
+  const eTrack = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 3.2), pbr(0x0f172a, 0.8)); eTrack.position.y = 0.25;
+  const eBody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.2, 2.4), pbr(0xfacc15, 0.35, 0.3)); eBody.position.y = 1.1;
+  const eBoom = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.4, 0.4), pbr(0xeab308, 0.35, 0.3));
+  eBoom.position.set(0, 2.4, 1.4); eBoom.rotation.x = Math.PI / 4;
+  exc.add(eTrack, eBody, eBoom);
+
+  const sign = makeConcreteSign('UNDER CONSTRUCTION', '#eab308');
+  sign.position.set(0, 0, 9.5);
+  g.add(frame, core, mast, arm, exc, sign);
+  scene.add(g);
+  colliders.push({x, z, r: 12.5});
+  return arm;
+}
+
+  // 4 Halte Bus di setiap celah zebra cross (Timur, Barat, Utara, Selatan)
+  [[74, 0], [-74, 0], [0, -74], [0, 74]].forEach(([hx, hz]) => {
+    const h = makeBusStop();
+    h.position.set(hx, 0, hz);
+    h.rotation.y = Math.atan2(-hx, -hz);
+    scene.add(h);
+    colliders.push({x: hx, z: hz, r: 4.0});
+  });
+
+  // Masjid Agung Lebih Besar & Megah di sektor (32, -78) menghadap Monas
+  const mq = new THREE.Group();
+  mq.position.set(32, 0, -78);
+  mq.rotation.y = Math.atan2(-32, 78);
+  mq.scale.set(1.45, 1.45, 1.45);
+  const mqBase = new THREE.Mesh(new THREE.BoxGeometry(22, 1.4, 18), pbr(0xe2e8f0, 0.6, 0.1));
+  mqBase.position.y = 0.7; mqBase.castShadow = true;
+  const mqHall = new THREE.Mesh(new THREE.BoxGeometry(18, 9.5, 14), pbr(0xf8fafc, 0.5, 0.05));
+  mqHall.position.y = 6.1; mqHall.castShadow = true;
+  const mqGlass = new THREE.Mesh(new THREE.BoxGeometry(13.5, 5.2, 14.15), glassMat(0x38bdf8, 0.85));
+  mqGlass.position.y = 5.6;
+  const mqDome = new THREE.Mesh(new THREE.SphereGeometry(6.0, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), pbr(0xf59e0b, 0.25, 0.75));
+  mqDome.position.y = 10.8; mqDome.castShadow = true;
+  [[-9.5, -7.5], [9.5, -7.5], [-9.5, 7.5], [9.5, 7.5]].forEach(([mx, mz]) => {
+    const min = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.0, 20, 12), pbr(0xf8fafc, 0.5));
+    min.position.set(mx, 10, mz); min.castShadow = true;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.6, 12), pbr(0xf59e0b, 0.25, 0.7));
+    cap.position.set(mx, 21.3, mz);
+    mq.add(min, cap);
+  });
+  const mqSign = makeConcreteSign('MASJID AGUNG', '#16a34a');
+  mqSign.position.set(11, 0, 10);
+  mq.add(mqBase, mqHall, mqGlass, mqDome, mqSign);
+  scene.add(mq);
+  colliders.push({x: 32, z: -78, r: 17.5});
+
+  // 2 Sektor Lahan Kosong -> Area Konstruksi (Under Construction + Crane Bergerak)
+  const activeCranes = [[-32, 78], [32, 78]].map(([cx, cz]) => createConstructionZone(scene, cx, cz, colliders));
+
+  return {spots, colliders, craneArm: null, heli: null, stadiumMatch, clouds};
 }

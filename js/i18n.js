@@ -7,7 +7,7 @@ export const getLang = () => lang;
 const DICT = {
   en: {
     exit: 'Exit World',
-    tips: 'WASD move · Shift run · Click + Mouse rotate · E enter',
+    tips: 'WASD move · Shift run · Click + Mouse rotate · V POV · E enter',
     soundOn: '🔊 Sound: ON',
     soundOff: '🔇 Sound: OFF',
     stadTitle: '🏟️ Gelora Bung Karno',
@@ -21,7 +21,7 @@ const DICT = {
   },
   id: {
     exit: 'Keluar Dunia',
-    tips: 'WASD jalan · Shift lari · Klik + Mouse putar kamera · E masuk',
+    tips: 'WASD jalan · Shift lari · Klik + Mouse putar · V POV · E masuk',
     soundOn: '🔊 Suara: ON',
     soundOff: '🔇 Suara: OFF',
     stadTitle: '🏟️ Gelora Bung Karno',
