@@ -479,7 +479,7 @@ export function createTraffic(scene) {
 
   const NPC_DIALOGS = [
     "Raga currently works at PT. Nutech Integrasi in IT, Purchasing & General Affairs, building the IS-PGA web & mobile system.",
-    "At PT. Nutech Integrasi, his IS-PGA system handles QR asset tracking, procurement, MikroTik hotspots, and WhatsApp automation.",
+    "At PT. Nutech Integrasi, his IS-PGA system handles QR asset tracking, procurement, network engineering, and WhatsApp automation.",
     "Before Nutech, Raga was an IT Supervisor at PT. Rohtek Amanah Global for 2 years, building project operations & P&L systems.",
     "Raga also teaches as a Freelance Lecturer at Cakrawala University, covering IoT, MQTT, Node-RED, and Computational Logic.",
     "He earned his Master's in Electrical Engineering at Telkom University with a 3.82 GPA, researching NDN security & Machine Learning.",
